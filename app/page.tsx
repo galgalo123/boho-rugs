@@ -13,7 +13,7 @@ const steps = [
 ] as const;
 
 export default function Home() {
-  const [checker, daisy, sun, , label] = shopRugs;
+  const [checker, ball, sun, , label] = shopRugs;
   return (
     <>
       <section className="wrap relative">
@@ -53,7 +53,7 @@ export default function Home() {
               <RugCard rug={checker} sizes="(min-width: 768px) 45vw, 100vw" />
             </div>
             <div className="bg-paper md:col-span-4 md:col-start-9 md:mt-28 md:self-start">
-              <RugCard rug={daisy} sizes="(min-width: 768px) 30vw, 50vw" />
+              <RugCard rug={ball} sizes="(min-width: 768px) 30vw, 50vw" />
             </div>
             <div className="bg-paper md:col-span-4 md:col-start-2">
               <RugCard rug={label} sizes="(min-width: 768px) 30vw, 50vw" />
