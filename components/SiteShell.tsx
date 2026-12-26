@@ -1,5 +1,4 @@
-import { Suspense, type ReactNode } from "react";
-import { SampleNotice } from "./SampleNotice";
+import type { ReactNode } from "react";
 import { SiteFooter } from "./SiteFooter";
 import { SiteHeader } from "./SiteHeader";
 
@@ -7,9 +6,6 @@ import { SiteHeader } from "./SiteHeader";
 export function SiteShell({ children }: { children: ReactNode }) {
   return (
     <>
-      <Suspense>
-        <SampleNotice />
-      </Suspense>
       <SiteHeader />
       <main id="main" className="flex-1">
         {children}
