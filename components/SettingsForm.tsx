@@ -33,7 +33,7 @@ function PageTextField({ name, label, hint, saved }: { name: PageText; label: st
 }
 
 export function SettingsForm({ settings }: { settings: Settings }) {
-  const { state, busy, formProps } = useSaveForm(saveSettingsForm);
+  const { state, saved, busy, formProps } = useSaveForm(saveSettingsForm);
   return (
     <form {...formProps} className="space-y-7">
       <Field name="whatsappNumber" label="WhatsApp number" hint="Customers’ messages go to this number." error={state.errors.whatsappNumber}>
@@ -42,7 +42,7 @@ export function SettingsForm({ settings }: { settings: Settings }) {
       {TEXTS.map(([name, label, hint]) => (
         <PageTextField key={name} name={name} label={label} hint={hint} saved={settings[name]} />
       ))}
-      <SaveBar label="Save settings" busy={busy} saved={state.saved} problem={state.problem} />
+      <SaveBar label="Save settings" busy={busy} saved={saved} problem={state.problem} />
     </form>
   );
 }

@@ -1,5 +1,6 @@
 "use client";
 
+import { unstable_rethrow } from "next/navigation";
 import { startTransition, useActionState, useEffect, useRef, useState, type FormEvent } from "react";
 import type { FormState } from "@/app/admin/rug-actions";
 
@@ -12,7 +13,12 @@ export function useSaveForm<Field extends string>(save: (previous: FormState<Fie
   const [state, send, busy] = useActionState<FormState<Field>, FormData>(
     async (previous, data) => {
       if (!navigator.onLine) return { errors: {}, saved: false, problem: DROPPED };
-      return save(previous, data);
+      try {
+        return await save(previous, data);
+      } catch (error) {
+        unstable_rethrow(error); // Moving to another page also arrives here.
+        return { errors: {}, saved: false, problem: DROPPED };
+      }
     },
     { errors: {}, saved: false },
   );
@@ -22,7 +28,8 @@ export function useSaveForm<Field extends string>(save: (previous: FormState<Fie
   }, [state]);
 
   return {
-    state: { ...state, saved: state.saved && !edited },
+    state,
+    saved: state.saved && !edited,
     busy,
     formProps: {
       ref: form,

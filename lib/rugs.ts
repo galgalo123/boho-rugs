@@ -78,7 +78,7 @@ export const listFeatured = () => find(and(rugs.featured, ne(rugs.status, "hidde
 /** Includes hidden rugs: the page decides what to show for them. */
 export const getBySlug = async (slug: string): Promise<Rug | null> => (await find(eq(rugs.slug, slug)))[0] ?? null;
 
-const isId = (id: string) => /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(id);
+export const isId = (id: string) => /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(id);
 
 export const getById = async (id: string): Promise<Rug | null> => (isId(id) ? ((await find(eq(rugs.id, id)))[0] ?? null) : null);
 
@@ -105,6 +105,22 @@ export async function updateRug(id: string, input: RugInput): Promise<Rug> {
   return findById(id);
 }
 
+/** Changes whenever the rug's details do. */
+export const versionOf = (rug: RugInput) => JSON.stringify(Object.values(editable(rug)));
+
+/** Saves only if the rug is still as it was when the owner opened it. Otherwise gives back null and saves nothing. */
+export async function updateUnchangedRug(id: string, input: RugInput, version: string): Promise<Rug | null> {
+  const db = await getDb();
+  const saved = await db.transaction(async (tx) => {
+    const [now] = await tx.select().from(rugs).where(eq(rugs.id, id)).for("update");
+    if (!now) missingRug();
+    if (versionOf(now) !== version) return false;
+    await tx.update(rugs).set(editable(input)).where(eq(rugs.id, id));
+    return true;
+  });
+  return saved ? findById(id) : null;
+}
+
 export async function markSold(id: string): Promise<Rug> {
   const db = await getDb();
   await db.update(rugs).set({ status: "past_work" }).where(eq(rugs.id, id));
@@ -115,6 +131,8 @@ export async function markSold(id: string): Promise<Rug> {
 export async function deleteRug(id: string): Promise<string[]> {
   const db = await getDb();
   return db.transaction(async (tx) => {
+    // Held first, so a photo being added at the same moment is either included here or refused.
+    await tx.select({ id: rugs.id }).from(rugs).where(eq(rugs.id, id)).for("update");
     const gone = await tx.delete(photos).where(eq(photos.rugId, id)).returning({ key: photos.key });
     await tx.delete(rugs).where(eq(rugs.id, id));
     return gone.map((p) => p.key);
@@ -127,13 +145,18 @@ async function lockRug(tx: Executor, rugId: string): Promise<void> {
   if (!row) missingRug();
 }
 
-export async function addPhoto(rugId: string, photo: Pick<Photo, "key" | "width" | "height">): Promise<Photo> {
+/** With an id that was already used on this rug, gives back that photo instead of adding it twice. */
+export async function addPhoto(rugId: string, photo: Pick<Photo, "key" | "width" | "height"> & { id?: string }): Promise<Photo> {
   const db = await getDb();
   return db.transaction(async (tx) => {
     await lockRug(tx, rugId);
+    if (photo.id) {
+      const [before] = await tx.select(photoColumns).from(photos).where(and(eq(photos.id, photo.id), eq(photos.rugId, rugId)));
+      if (before) return before;
+    }
     const position = await tx.$count(photos, eq(photos.rugId, rugId));
-    const { key, width, height } = photo;
-    const [added] = await tx.insert(photos).values({ rugId, key, width, height, position }).returning(photoColumns);
+    const { id, key, width, height } = photo;
+    const [added] = await tx.insert(photos).values({ id, rugId, key, width, height, position }).returning(photoColumns);
     return added;
   });
 }

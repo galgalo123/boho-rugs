@@ -16,6 +16,8 @@ import {
   removePhoto,
   setCover,
   updateRug,
+  updateUnchangedRug,
+  versionOf,
   type RugInput,
 } from "@/lib/rugs";
 import { getSettings, saveSettings } from "@/lib/settings";
@@ -206,4 +208,13 @@ test("finds a rug to edit, and nothing for a made-up address", async () => {
   expect(await getById(saved.id)).toEqual(saved);
   expect(await getById(MISSING)).toBeNull();
   expect(await getById("nonsense")).toBeNull();
+});
+
+test("details are saved only if the rug has not changed since it was opened", async () => {
+  const opened = await createRug(rug());
+  const saved = await updateUnchangedRug(opened.id, rug({ name: "Dusk" }), versionOf(opened));
+  expect(saved?.name).toBe("Dusk");
+  await markSold(opened.id);
+  expect(await updateUnchangedRug(opened.id, rug({ name: "Noon" }), versionOf(saved!))).toBeNull();
+  expect(await getById(opened.id)).toMatchObject({ name: "Dusk", status: "past_work" });
 });

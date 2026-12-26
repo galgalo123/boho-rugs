@@ -1,5 +1,5 @@
 import { createHash, randomBytes, scrypt, timingSafeEqual } from "node:crypto";
-import { and, count, eq, gt, lt, sql } from "drizzle-orm";
+import { eq, lte, sql } from "drizzle-orm";
 import { sealData, unsealData } from "iron-session";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
@@ -11,6 +11,9 @@ export const SESSION_COOKIE = "boho_owner";
 export const SESSION_SECONDS = 30 * 24 * 60 * 60;
 const MIN_PASSWORD = 10;
 const MAX_WRONG = 5;
+/** From everywhere together, in case someone keeps changing address. High, so a few strangers cannot lock the owner out. */
+const MAX_WRONG_TOGETHER = 100;
+const LOGIN_LOCK = 1;
 const WINDOW_MS = 15 * 60 * 1000;
 const KEY_BYTES = 64;
 
@@ -55,13 +58,11 @@ export async function attemptLogin(password: string, address: string): Promise<L
   const since = new Date(now.getTime() - WINDOW_MS);
   // The try is counted before the password is checked, so many tries sent at once are all counted.
   const allowed = await db.transaction(async (tx) => {
-    await tx.execute(sql`select pg_advisory_xact_lock(hashtext(${address}))`);
-    await tx.delete(loginAttempts).where(lt(loginAttempts.at, since));
-    const [{ tries }] = await tx
-      .select({ tries: count() })
-      .from(loginAttempts)
-      .where(and(eq(loginAttempts.address, address), gt(loginAttempts.at, since)));
-    if (tries >= MAX_WRONG) return false;
+    await tx.execute(sql`select pg_advisory_xact_lock(${LOGIN_LOCK})`);
+    await tx.delete(loginAttempts).where(lte(loginAttempts.at, since));
+    const tries = await tx.$count(loginAttempts, eq(loginAttempts.address, address));
+    const together = await tx.$count(loginAttempts);
+    if (tries >= MAX_WRONG || together >= MAX_WRONG_TOGETHER) return false;
     await tx.insert(loginAttempts).values({ address, at: now });
     return true;
   });

@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, test, vi } from "vitest";
 import { getDb } from "@/db/client";
 import { loginAttempts, owner } from "@/db/schema";
 import { attemptLogin, createSession, hashPassword, isValidSession, savePassword, verifyPassword } from "@/lib/auth";
+import { visitorAddress } from "@/lib/visitor";
 import { TEST_PASSWORD } from "./fixtures/password";
 
 beforeEach(async () => {
@@ -50,6 +51,13 @@ describe("signing in", () => {
     await savePassword(TEST_PASSWORD);
     for (let i = 0; i < 5; i++) expect(await wrong()).toBe("wrong");
     expect(await attemptLogin(TEST_PASSWORD, "phone")).toBe("blocked");
+  });
+
+  test("many wrong tries from ever-changing addresses are stopped too", async () => {
+    await savePassword(TEST_PASSWORD);
+    const db = await getDb();
+    await db.insert(loginAttempts).values(Array.from({ length: 100 }, (_, i) => ({ address: `stranger-${i}`, at: new Date() })));
+    expect(await attemptLogin(TEST_PASSWORD, "someone-new")).toBe("blocked");
   });
 
   test("tries sent all at once cannot get around the limit", async () => {
@@ -102,5 +110,19 @@ describe("staying signed in", () => {
     const session = await createSession();
     vi.useFakeTimers({ toFake: ["Date"], now: Date.now() + 31 * 24 * 3600_000 });
     expect(await isValidSession(session)).toBe(false);
+  });
+});
+
+describe("where a visitor comes from", () => {
+  const sent = new Headers({ "x-forwarded-for": "made-up, 10.0.0.1", "x-host-address": "41.90.1.2" });
+
+  test("uses the header the host vouches for, when one is chosen", () => {
+    expect(visitorAddress(sent, "x-host-address")).toBe("41.90.1.2");
+    expect(visitorAddress(new Headers({ "x-forwarded-for": "made-up" }), "x-host-address")).toBe("unknown");
+  });
+
+  test("otherwise uses the usual one", () => {
+    expect(visitorAddress(sent, undefined)).toBe("made-up");
+    expect(visitorAddress(new Headers(), undefined)).toBe("unknown");
   });
 });

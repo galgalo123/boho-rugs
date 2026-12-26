@@ -3,6 +3,7 @@
 import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { attemptLogin, createSession, SESSION_COOKIE, SESSION_SECONDS } from "@/lib/auth";
+import { visitorAddress } from "@/lib/visitor";
 
 const PROBLEMS = {
   wrong: "That password isn’t right. Try again.",
@@ -13,8 +14,7 @@ const PROBLEMS = {
 export type SignInState = { signedIn: boolean; problem?: string };
 
 export async function signIn(_previous: SignInState, form: FormData): Promise<SignInState> {
-  const address = (await headers()).get("x-forwarded-for")?.split(",")[0].trim() || "unknown";
-  const result = await attemptLogin(String(form.get("password") ?? ""), address);
+  const result = await attemptLogin(String(form.get("password") ?? ""), visitorAddress(await headers()));
   if (result !== "ok") return { signedIn: false, problem: PROBLEMS[result] };
 
   (await cookies()).set(SESSION_COOKIE, await createSession(), {

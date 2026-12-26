@@ -7,14 +7,22 @@ import { makeCover, removeRugPhoto } from "@/app/admin/rug-actions";
 import { shrinkPhoto } from "@/lib/shrink";
 
 type Photo = { id: string; url: string };
-type Upload = { id: number; file: File; problem?: string };
+type Upload = { id: string; file: File; problem?: string };
 
 const DROPPED = "The connection dropped.";
 const TIMEOUT_MS = 120_000;
 
-async function send(rugId: string, file: File): Promise<Photo> {
+/** A random id. crypto.randomUUID is missing when a phone opens the preview over plain http. */
+function newId(): string {
+  const hex = Array.from(crypto.getRandomValues(new Uint8Array(16)), (byte) => byte.toString(16).padStart(2, "0")).join("");
+  return hex.replace(/^(.{8})(.{4}).(.{3}).(.{3})(.{12})$/, "$1-$2-4$3-8$4-$5");
+}
+
+/** The upload keeps its id when tried again, so a photo that did arrive is not added twice. */
+async function send(rugId: string, uploadId: string, file: File): Promise<Photo> {
   const body = new FormData();
   body.set("rugId", rugId);
+  body.set("uploadId", uploadId);
   body.set("file", await shrinkPhoto(file), file.name);
   let response: Response;
   try {
@@ -36,7 +44,6 @@ export function PhotoUploader({ rugId, name, saved }: { rugId: string; name: str
   const [changing, setChanging] = useState(false);
   const [problem, setProblem] = useState("");
   const queue = useRef(Promise.resolve());
-  const nextId = useRef(0);
 
   const waiting = uploads.filter((u) => !u.problem);
   const failed = uploads.filter((u) => u.problem);
@@ -53,7 +60,7 @@ export function PhotoUploader({ rugId, name, saved }: { rugId: string; name: str
   function enqueue(upload: Upload) {
     queue.current = queue.current.then(async () => {
       try {
-        const photo = await send(rugId, upload.file);
+        const photo = await send(rugId, upload.id, upload.file);
         setPhotos((list) => [...list, photo]);
         setUploads((list) => list.filter((u) => u.id !== upload.id));
         router.refresh();
@@ -65,7 +72,7 @@ export function PhotoUploader({ rugId, name, saved }: { rugId: string; name: str
   }
 
   function choose(files: FileList | null) {
-    const added = [...(files ?? [])].map((file) => ({ id: nextId.current++, file }));
+    const added = [...(files ?? [])].map((file) => ({ id: newId(), file }));
     setUploads((list) => [...list, ...added]);
     added.forEach(enqueue);
   }

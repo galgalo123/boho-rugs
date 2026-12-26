@@ -150,3 +150,12 @@ test("every page has its own title and a sharing picture, and search engines are
   expect(sitemap).not.toContain("admin");
   expect(await (await request.get("/robots.txt")).text()).toContain("Disallow: /admin");
 });
+
+test("every page links to our Instagram and TikTok", async ({ page }) => {
+  for (const path of ["/", "/shop", "/rugs/big-grin"]) {
+    await page.goto(path);
+    const follow = page.getByRole("list", { name: "Follow us" });
+    await expect(follow.getByRole("link", { name: "Instagram" })).toHaveAttribute("href", "https://www.instagram.com/bohorugs.ke/");
+    await expect(follow.getByRole("link", { name: "TikTok" })).toHaveAttribute("href", "https://www.tiktok.com/@bohorugs.ke");
+  }
+});

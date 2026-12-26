@@ -19,20 +19,41 @@ const STATUSES = Object.entries(STATUS_LABELS) as [Status, string][];
 
 type Props = {
   rug?: Omit<Rug, "photos">;
+  /** Which saved details this form started from. */
+  version?: string;
   button: string;
   save: (previous: FormState<RugField>, form: FormData) => Promise<FormState<RugField>>;
 };
 
-export function RugForm({ rug, button, save }: Props) {
-  const { state, busy, formProps } = useSaveForm(save);
-  const { errors } = state;
+/**
+ * Next.js keeps recently visited pages alive, boxes and all. When the rug was changed elsewhere since, such as marked
+ * sold, the form starts again from the saved details. The owner's own save leaves it as it is.
+ */
+export function RugForm({ rug, version, button, save }: Props) {
+  const { state, saved, busy, formProps } = useSaveForm(save);
+  const [shown, setShown] = useState({ version, state, start: 0 });
+  if (version !== shown.version) {
+    const ownSave = state.version === version && state !== shown.state;
+    setShown({ version, state, start: ownSave ? shown.start : shown.start + 1 });
+  }
+
+  return (
+    <form {...formProps} className="space-y-7">
+      {version && <input type="hidden" name="version" value={version} />}
+      <RugFields key={shown.start} rug={rug} errors={state.errors} />
+      <SaveBar label={button} busy={busy} saved={saved && state.version === version} problem={state.problem} />
+    </form>
+  );
+}
+
+function RugFields({ rug, errors }: { rug: Props["rug"]; errors: FormState<RugField>["errors"] }) {
   const [shape, setShape] = useState<Shape>(rug?.shape ?? "rectangle");
   const [size, setSize] = useState(() => (rug ? editableSize(rug.lengthCm, rug.widthCm) : { unit: "ft" as Unit, length: "", width: "" }));
 
   const changeUnit = (unit: Unit) => setSize((s) => ({ unit, length: convertTyped(s.length, s.unit, unit), width: convertTyped(s.width, s.unit, unit) }));
 
   return (
-    <form {...formProps} className="space-y-7">
+    <>
       <Field name="name" label="Name" error={errors.name}>
         {(box) => <input {...box} defaultValue={rug?.name} autoComplete="off" className="field" />}
       </Field>
@@ -102,8 +123,6 @@ export function RugForm({ rug, button, save }: Props) {
         <input type="checkbox" name="featured" defaultChecked={rug?.featured} className="size-6 accent-blue" />
         Show on home page
       </label>
-
-      <SaveBar label={button} busy={busy} saved={state.saved} problem={state.problem} />
-    </form>
+    </>
   );
 }

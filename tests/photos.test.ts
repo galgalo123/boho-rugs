@@ -1,10 +1,10 @@
 import { existsSync } from "node:fs";
-import { readFile, rm } from "node:fs/promises";
+import { readdir, readFile, rm } from "node:fs/promises";
 import { createServer } from "node:http";
 import type { AddressInfo } from "node:net";
 import { NextRequest } from "next/server";
 import sharp from "sharp";
-import { afterAll, beforeAll, beforeEach, describe, expect, test } from "vitest";
+import { afterAll, beforeAll, beforeEach, describe, expect, test, vi } from "vitest";
 import { POST } from "@/app/api/admin/photos/route";
 import { GET } from "@/app/media/[...key]/route";
 import { getDb } from "@/db/client";
@@ -64,8 +64,9 @@ describe("uploading", () => {
     rugId = (await createRug({ name: "Test", description: "", priceKes: 1, lengthCm: 1, widthCm: 1, shape: "round", status: "for_sale", featured: false })).id;
   });
 
-  const upload = async (file: Buffer | null, { id = rugId, as = cookie } = {}) => {
+  const upload = async (file: Buffer | null, { id = rugId, as = cookie, uploadId = "" } = {}) => {
     const body = new FormData();
+    if (uploadId) body.set("uploadId", uploadId);
     body.set("rugId", id);
     if (file) body.set("file", new File([new Uint8Array(file)], "rug.jpg", { type: "image/jpeg" }));
     const response = await POST(new NextRequest("http://localhost/api/admin/photos", { method: "POST", body, headers: { cookie: as } }));
@@ -91,6 +92,16 @@ describe("uploading", () => {
     expect(response.status).toBe(200);
     expect(response.headers.get("content-type")).toBe("image/webp");
     expect((await sharp(Buffer.from(await response.arrayBuffer())).metadata()).width).toBe(300);
+  });
+
+  test("trying again after a lost reply does not add the photo twice", async () => {
+    const uploadId = "11111111-1111-4111-8111-111111111111";
+    const first = await upload(await jpeg(), { uploadId });
+    const again = await upload(await jpeg(), { uploadId });
+    expect([first.status, again.status]).toEqual([201, 201]);
+    expect(again.body).toEqual(first.body);
+    expect((await getBySlug("test"))!.photos).toHaveLength(1);
+    expect(await readdir(`.data/test-photos/rugs/${rugId}`)).toHaveLength(1);
   });
 
   test("explains when the file is not a photo", async () => {
@@ -141,20 +152,23 @@ test("online photos are sent to and removed from Supabase", async () => {
   const server = createServer(async (req, res) => {
     let body = "";
     for await (const chunk of req) body += chunk;
-    seen.push([req.method, req.url, req.headers.authorization, req.headers["content-type"], body].join(" | "));
+    seen.push([req.method, req.url, req.headers.apikey, req.headers.authorization ?? "no bearer", req.headers["content-type"], body].join(" | "));
     res.statusCode = req.url?.includes("fail") ? 500 : 200;
     res.end("{}");
   }).listen(0);
   const base = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
-  const online = supabaseStorage(base, "test-key");
+  const online = supabaseStorage(base, "sb_secret_test");
 
   await online.put("rugs/a.webp", Buffer.from("photo"));
   await online.remove("rugs/a.webp");
   await expect(online.put("rugs/fail.webp", Buffer.from("x"))).rejects.toThrow("The photo could not be saved online");
+  // Supabase's older keys go in both places.
+  await supabaseStorage(base, "eyJold").put("rugs/b.webp", Buffer.from("photo"));
   server.close();
+  expect(seen.at(-1)).toContain("| eyJold | Bearer eyJold |");
 
-  expect(seen[0]).toBe("POST | /storage/v1/object/photos/rugs/a.webp | Bearer test-key | image/webp | photo");
-  expect(seen[1]).toContain("DELETE | /storage/v1/object/photos | Bearer test-key | application/json");
+  expect(seen[0]).toBe("POST | /storage/v1/object/photos/rugs/a.webp | sb_secret_test | no bearer | image/webp | photo");
+  expect(seen[1]).toContain("DELETE | /storage/v1/object/photos | sb_secret_test | no bearer | application/json");
   expect(seen[1]).toContain('{"prefixes":["rugs/a.webp"]}');
   expect(online.url("rugs/a.webp")).toBe(`${base}/storage/v1/object/public/photos/rugs/a.webp`);
 });
@@ -163,4 +177,13 @@ test("sample photos belong to the website, so removing one from a rug leaves the
   await localStorage.put("samples/keep.webp", Buffer.from("x"));
   await storage.remove("samples/keep.webp");
   expect(existsSync(".data/test-photos/samples/keep.webp")).toBe(true);
+});
+
+test("live rugs with photos kept on this computer, or the other way round, is refused", async () => {
+  vi.stubEnv("DATABASE_URL", "postgres://live");
+  await expect(storage.put("rugs/a.webp", Buffer.from("x"))).rejects.toThrow("DATABASE_URL and SUPABASE_URL");
+  vi.stubEnv("DATABASE_URL", "");
+  vi.stubEnv("SUPABASE_URL", "https://live.example");
+  await expect(storage.put("rugs/a.webp", Buffer.from("x"))).rejects.toThrow("DATABASE_URL and SUPABASE_URL");
+  vi.unstubAllEnvs();
 });

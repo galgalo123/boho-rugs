@@ -180,3 +180,79 @@ test("pictures of each admin page, to look at", async ({ page }) => {
   await expect(page.getByLabel("WhatsApp number")).toBeVisible();
   await shot("settings");
 });
+
+test("a rug marked sold stays sold when its page is opened again and saved", async ({ page }) => {
+  await addRug(page, "Stays Sold");
+  await page.getByRole("link", { name: "Rugs", exact: true }).click();
+  await rug(page, "Stays Sold").getByRole("button", { name: "Mark Stays Sold as sold" }).click();
+  await expect(page.getByRole("status")).toContainText("moved to Past work");
+  await show(page, "Past work");
+  await page.getByRole("link", { name: "Stays Sold", exact: true }).click();
+  await expect(page.getByRole("radio", { name: "Past work" })).toBeChecked();
+  await page.getByLabel("Description").fill("Went to a good home.");
+  await page.getByRole("button", { name: "Save changes" }).click();
+  await expect(page.getByText("Saved", { exact: false }).first()).toBeVisible();
+  await page.goto("/admin?show=past_work");
+  await expect(rug(page, "Stays Sold")).toBeVisible();
+});
+
+test("an old copy of a rug's page on another device cannot undo a sale", async ({ page, context }) => {
+  await addRug(page, "Two Devices");
+  const other = await context.newPage();
+  await other.goto(page.url());
+  await page.getByRole("link", { name: "Rugs", exact: true }).click();
+  await rug(page, "Two Devices").getByRole("button", { name: "Mark Two Devices as sold" }).click();
+  await expect(page.getByRole("status")).toContainText("moved to Past work");
+
+  await other.getByLabel("Description").fill("Typed on the other phone");
+  await other.getByRole("button", { name: "Save changes" }).click();
+  await expect(other.getByText("changed somewhere else")).toBeVisible();
+  await expect(other.getByLabel("Description")).toHaveValue("Typed on the other phone");
+  await page.goto("/admin?show=past_work");
+  await expect(rug(page, "Two Devices")).toBeVisible();
+});
+
+test("adding a second rug starts with an empty form", async ({ page }) => {
+  await addRug(page, "First Of Two");
+  await page.getByRole("link", { name: "Rugs", exact: true }).click();
+  await page.getByRole("link", { name: "Add a rug" }).click();
+  await expect(page.getByLabel("Name")).toHaveValue("");
+  await expect(page.getByLabel("Length")).toHaveValue("");
+});
+
+test("a save that fails on a weak connection keeps everything typed", async ({ page }) => {
+  await page.getByRole("link", { name: "Add a rug" }).click();
+  await page.getByLabel("Name").fill("Weak Signal");
+  await page.getByLabel("Length").fill("5");
+  await page.getByLabel("Width").fill("8");
+  await page.route("**/admin/rugs/new", (route) => (route.request().method() === "POST" ? route.abort() : route.continue()));
+  await page.getByRole("button", { name: "Save and add photos" }).click();
+  await expect(page.getByText("That didn’t save")).toBeVisible();
+  await expect(page.getByLabel("Name")).toHaveValue("Weak Signal");
+  await page.unroute("**/admin/rugs/new");
+  await page.getByRole("button", { name: "Save and add photos" }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "Weak Signal" })).toBeVisible();
+});
+
+test("a button that fails on a weak connection explains, and can be tried again", async ({ page }) => {
+  await addRug(page, "Patchy Signal");
+  await page.getByRole("link", { name: "Rugs", exact: true }).click();
+  const cut = (url: URL) => url.pathname === "/admin";
+  await page.route(cut, (route) => (route.request().method() === "POST" ? route.abort() : route.continue()));
+  await rug(page, "Patchy Signal").getByRole("button", { name: "Mark Patchy Signal as sold" }).click();
+  await expect(page.getByRole("heading", { name: "That didn’t load" })).toBeVisible();
+  await page.unroute(cut);
+  await page.getByRole("button", { name: "Try again" }).click();
+  await expect(rug(page, "Patchy Signal")).toBeVisible();
+});
+
+test("saving twice in a row works", async ({ page }) => {
+  await addRug(page, "Saved Twice");
+  for (const words of ["First go.", "Second go."]) {
+    await page.getByLabel("Description").fill(words);
+    await page.getByRole("button", { name: "Save changes" }).click();
+    await expect(page.getByText("Saved", { exact: true })).toBeVisible();
+  }
+  await page.reload();
+  await expect(page.getByLabel("Description")).toHaveValue("Second go.");
+});

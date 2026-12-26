@@ -8,10 +8,9 @@ const MIGRATIONS = { migrationsFolder: "db/migrations" };
 
 /** Online: Supabase. Tables are updated on purpose with `npm run migrate`, never by a visitor's request. */
 async function connectOnline(url: string): Promise<Db> {
-  const { default: postgres } = await import("postgres");
+  const { openOnline } = await import("./online");
   const { drizzle } = await import("drizzle-orm/postgres-js");
-  // Supabase's connection pooler does not support prepared statements.
-  return drizzle(postgres(url, { prepare: false }), { schema }) as unknown as Db;
+  return drizzle(openOnline(url), { schema }) as unknown as Db;
 }
 
 /** On the owner's computer: a database in a folder. Only one program may have it open at a time. */

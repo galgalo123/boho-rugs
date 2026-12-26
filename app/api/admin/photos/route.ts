@@ -2,7 +2,7 @@ import { randomUUID } from "node:crypto";
 import type { NextRequest } from "next/server";
 import { isValidSession, SESSION_COOKIE } from "@/lib/auth";
 import { processPhoto, UnreadablePhotoError } from "@/lib/photos";
-import { addPhoto, rugExists } from "@/lib/rugs";
+import { addPhoto, isId, rugExists } from "@/lib/rugs";
 import { storage } from "@/lib/storage";
 
 const MAX_BYTES = 15 * 1024 * 1024;
@@ -19,13 +19,17 @@ export async function POST(request: NextRequest) {
   const rugId = String(form?.get("rugId"));
   if (!(await rugExists(rugId))) return problem(404, "That rug no longer exists");
 
+  const uploadId = String(form?.get("uploadId") ?? "");
+  if (uploadId && !isId(uploadId)) return problem(400, "That upload could not be read");
+
   try {
     const { data, width, height } = await processPhoto(Buffer.from(await file.arrayBuffer()));
     const key = `rugs/${rugId}/${randomUUID()}.webp`;
     await storage.put(key, data);
     try {
-      const photo = await addPhoto(rugId, { key, width, height });
-      return Response.json({ ...photo, url: storage.url(key) }, { status: 201 });
+      const photo = await addPhoto(rugId, { id: uploadId || undefined, key, width, height });
+      if (photo.key !== key) await storage.remove(key).catch(console.error); // Sent before, but the reply was lost.
+      return Response.json({ ...photo, url: storage.url(photo.key) }, { status: 201 });
     } catch (error) {
       await storage.remove(key); // Do not leave a file behind that no rug uses.
       throw error;

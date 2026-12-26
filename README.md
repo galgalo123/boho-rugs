@@ -1,63 +1,82 @@
-# Boho Rugs website
+# Boho Rugs
 
-## Looking after your rugs
+The website of Boho Rugs, a small rug tufting business in Kenya. Every rug is hand-tufted and one of one.
 
-Go to `/admin` on your website and sign in. It works the same on a phone and a computer.
+Customers can browse rugs for sale, see past work, check how a rug would fit their room, and order on WhatsApp. The owner runs the whole shop from a phone, with no code.
 
-**Add a rug.** Tap **Add a rug**. Fill in the name, price and size, choose your photos, and save. Leave the price empty and customers see "Ask for price". The first photo is the cover, and you can choose another.
+[Instagram](https://www.instagram.com/bohorugs.ke/) | [TikTok](https://www.tiktok.com/@bohorugs.ke)
 
-**Mark a rug sold.** On **Your rugs**, tap **Mark as sold** beside it. It leaves the shop and joins the gallery. If you tapped by mistake, tap **Undo**.
+![The Boho Rugs home page](docs/home.jpg)
 
-**Hold a rug for someone.** Open the rug, change its status to **Reserved**, and save. Customers still see it but can't order it.
+The rugs, names and prices in these pictures are samples.
 
-**Hide a rug.** Open it, change its status to **Hidden**, and save. Only you can see it.
+## What it does
 
-**Change your WhatsApp number or page texts.** Open **Settings**. Where a page has no text yet, you can start from our draft. Anything in [square brackets] is for you to fill in. Customers won't see that page's text until every bracket is filled in or removed.
+**For customers**
 
-## Resetting your password
+- A shop with several photos of each rug, its price in shillings, and its size in feet or centimetres
+- A gallery of rugs that already have a home
+- A size guide that draws a rug to scale in a bedroom, living room or dining room
+- WhatsApp buttons that start a message with the rug's name, size and link already written
+- A custom order page
 
-You need the computer this folder is on. Stop the website first (press Ctrl+C where it is running), then run:
+**For the owner**
 
-```powershell
-npm run set-password
-```
+- A private admin that works on a phone
+- Add rugs, upload photos and pick the cover. Photos are shrunk on the phone first, and location details are removed
+- Mark a rug as sold (with undo), reserved or hidden
+- Change the WhatsApp number and page texts
 
-Nothing shows while you type. That is normal. This changes the password for the website on this computer. For the live website, see the last section.
+![The shop, a rug page and the size guide on a phone](docs/phone.jpg)
 
-## Seeing the website on this computer
+## Status
 
-```powershell
+The shop, gallery, size guide and admin work. The site is not online yet. Next come custom orders with tracking, then paying a deposit and the balance.
+
+## Run it
+
+You need Node.js 24.
+
+```bash
+npm install
+npm run seed          # adds sample rugs
+npm run set-password  # chooses the admin password
 npm run dev
 ```
 
-Then open http://localhost:3000. Only one copy can run at a time.
+Open http://localhost:3000. The admin is at `/admin`. No database or account is needed: on your own computer, everything is kept in the `.data` folder.
 
-Your rugs are saved in the `.data` folder. **Copy that folder somewhere safe now and then**: it is not backed up anywhere else.
+## Built with
 
-## Putting it online (not done yet)
+| Part | Tool |
+| --- | --- |
+| Website | Next.js, React, TypeScript, Tailwind CSS |
+| Database | Drizzle, with PGlite on a computer and Supabase Postgres online |
+| Photos | sharp, with Supabase Storage online |
+| Sign-in | iron-session, with a scrypt-hashed password and a limit on wrong guesses |
+| Tests | Vitest, Playwright, axe |
 
-Checked on 26 December 2026. Prices are in US dollars before tax, and can change.
+## Where things are
 
-| What | To start | Safer once orders matter |
-| --- | --- | --- |
-| Hosting | Netlify Free, $0 | Netlify Personal, $9 a month |
-| Rugs and photos | Supabase Free, $0 | Supabase Pro, from $25 a month |
-| Address (.co.ke) | about KES 1,000 to 1,600 a year | the same |
-| **Total** | **about KES 1,000 to 1,600 a year** | **about $34 a month, plus the address** |
+| Folder | What is in it |
+| --- | --- |
+| `app/(public)` | Pages customers see |
+| `app/admin` | The owner's private pages |
+| `components` | Parts shared between pages |
+| `lib` | The rules: rugs, sizes, photos, sign-in |
+| `db` | Tables and sample rugs |
+| `tests` | Quick checks, and browser checks in `tests/e2e` |
+| `brand` | The logo |
 
-- Vercel's free plan is for personal use only, so a shop would need its $20 a month plan. Netlify said its free plan allows business sites when it launched (November 2024). Check its terms again before signing up.
-- Netlify Free stops at 300 credits a month, and Supabase Free pauses after a week without use and has no daily backups. Free is fine for trying it out.
-- The website has not been tried on Netlify yet. Test it there on a private link before choosing.
+## Checks
 
-Steps, for whoever does the launch:
+```bash
+npm test           # quick checks
+npm run test:e2e   # browser checks, needs Microsoft Edge
+npm run lint
+```
 
-1. Create a Supabase project and a **public** storage bucket named `photos`.
-2. Set these on the hosting: `DATABASE_URL` (the pooler address), `SUPABASE_URL`, `SUPABASE_SERVICE_KEY`, `SESSION_SECRET` (a new random one, at least 32 characters) and `SITE_URL` (the full https address).
-3. With the live `DATABASE_URL` set in the terminal, run `npm run migrate`, then `npm run set-password`.
-4. Sign in, add the real rugs, and fill in Settings. The sample rugs stay on this computer.
-5. Check that the hosting sets `x-forwarded-for` itself. The limit on wrong password guesses relies on it.
-6. From a phone, upload a photo and send yourself a WhatsApp message from a rug page.
+## Guides
 
-## For developers
-
-Next.js, with Drizzle for the database. `npm test` runs the quick checks, `npm run test:e2e` runs the browser checks (needs Microsoft Edge), and `npm run lint` checks the code.
+- [Owner's guide](docs/owner-guide.md): adding rugs, marking them sold, resetting the password
+- [Putting it online](docs/launch.md): costs and steps

@@ -34,8 +34,10 @@ export const localStorage = {
 
 export function supabaseStorage(baseUrl: string, serviceKey: string): PhotoStorage {
   const objects = `${baseUrl}/storage/v1/object`;
+  // Only Supabase's older keys, which start with "eyJ", may also be sent as a bearer.
+  const access = { apikey: serviceKey, ...(serviceKey.startsWith("eyJ") && { authorization: `Bearer ${serviceKey}` }) };
   const send = async (url: string, method: string, type: string, body: BodyInit, problem: string) => {
-    const response = await fetch(url, { method, body, headers: { authorization: `Bearer ${serviceKey}`, "content-type": type } });
+    const response = await fetch(url, { method, body, headers: { ...access, "content-type": type } });
     if (!response.ok) throw new Error(`${problem} (${response.status}).`);
   };
   return {
@@ -46,7 +48,8 @@ export function supabaseStorage(baseUrl: string, serviceKey: string): PhotoStora
 }
 
 function current(): PhotoStorage {
-  const { SUPABASE_URL, SUPABASE_SERVICE_KEY } = process.env;
+  const { DATABASE_URL, SUPABASE_URL, SUPABASE_SERVICE_KEY } = process.env;
+  if (!DATABASE_URL !== !SUPABASE_URL) throw new Error("Set both DATABASE_URL and SUPABASE_URL, or neither. Otherwise rugs and their photos would be kept in different places.");
   if (!SUPABASE_URL) return localStorage;
   if (!SUPABASE_SERVICE_KEY) throw new Error("SUPABASE_SERVICE_KEY is missing.");
   return supabaseStorage(SUPABASE_URL, SUPABASE_SERVICE_KEY);
@@ -56,7 +59,7 @@ function current(): PhotoStorage {
 const isSample = (key: string) => key.startsWith("samples/");
 
 export const storage: PhotoStorage = {
-  put: (key, data) => current().put(key, data),
+  put: async (key, data) => current().put(key, data),
   remove: async (key) => (isSample(key) ? undefined : current().remove(key)),
   url: (key) => (isSample(key) ? `/${key}` : current().url(key)),
 };
