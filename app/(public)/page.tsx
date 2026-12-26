@@ -3,7 +3,12 @@ import Link from "next/link";
 import { RugCard } from "@/components/RugCard";
 import { RugInRoom } from "@/components/RugInRoom";
 import { Yarn, YarnFromLogo } from "@/components/Yarn";
-import { pastWork, photo, shopRugs } from "@/db/sample-rugs";
+import { homeRugs } from "@/lib/home";
+import { galleryRugs, shopRugs } from "@/lib/public";
+import { storage } from "@/lib/storage";
+
+/** Where the three rugs sit on a wide screen. */
+const READY_PLACES = ["col-span-2 md:col-span-6", "md:col-span-4 md:col-start-9 md:mt-28 md:self-start", "md:col-span-4 md:col-start-2"];
 
 const steps = [
   ["Send your idea", "A photo, a sketch or a screenshot. Add the size and colours you’d like."],
@@ -12,8 +17,8 @@ const steps = [
   ["Roll it out", "See the finished rug first, pay the balance, and we’ll send it to you."],
 ] as const;
 
-export default function Home() {
-  const [checker, ball, sun, , label] = shopRugs;
+export default async function Home() {
+  const { hero, ready, past } = homeRugs(...(await Promise.all([shopRugs(), galleryRugs()])));
   return (
     <>
       <section className="wrap relative">
@@ -35,9 +40,11 @@ export default function Home() {
               </Link>
             </div>
           </div>
-          <Link href={`/rugs/${sun.slug}`} className="relative block aspect-[4/5] md:col-span-5">
-            <Image src={photo(sun.slug, 1)} alt={`${sun.name}, a tufted rug with an orange sun setting behind layered hills`} fill sizes="(min-width: 768px) 40vw, 100vw" preload className="object-cover" />
-          </Link>
+          {hero && (
+            <Link href={`/rugs/${hero.slug}`} className="relative block aspect-[4/5] bg-mist md:col-span-5">
+              <Image src={storage.url(hero.photos[0].key)} alt={`${hero.name}, a hand-tufted rug`} fill sizes="(min-width: 768px) 40vw, 100vw" preload className="object-cover" />
+            </Link>
+          )}
         </div>
       </section>
 
@@ -49,17 +56,15 @@ export default function Home() {
             Ready to go home
           </h2>
           <div className="mt-10 grid grid-cols-2 gap-x-4 gap-y-12 md:grid-cols-12 md:gap-x-8">
-            <div className="col-span-2 bg-paper md:col-span-6">
-              <RugCard rug={checker} sizes="(min-width: 768px) 45vw, 100vw" />
-            </div>
-            <div className="bg-paper md:col-span-4 md:col-start-9 md:mt-28 md:self-start">
-              <RugCard rug={ball} sizes="(min-width: 768px) 30vw, 50vw" />
-            </div>
-            <div className="bg-paper md:col-span-4 md:col-start-2">
-              <RugCard rug={label} sizes="(min-width: 768px) 30vw, 50vw" />
-            </div>
+            {ready.map((rug, i) => (
+              <div key={rug.id} className={`bg-paper ${READY_PLACES[i]}`}>
+                <RugCard rug={rug} sizes={i ? "(min-width: 768px) 30vw, 50vw" : "(min-width: 768px) 45vw, 100vw"} />
+              </div>
+            ))}
             <div className="col-span-2 self-center max-md:bg-paper md:col-span-5 md:col-start-8 md:p-6">
-              <p className="font-display text-3xl font-extrabold leading-none tracking-tight md:text-4xl">Each rug is one of one. When it’s sold, it moves to the gallery.</p>
+              <p className="font-display text-3xl font-extrabold leading-none tracking-tight md:text-4xl">
+                {hero || ready.length ? "Each rug is one of one. When it’s sold, it moves to the gallery." : "Every rug has found a home. New ones are on the way."}
+              </p>
               <Link href="/shop" className="btn mt-6 bg-blue text-paper hover:bg-blue-deep">
                 See the whole shop
               </Link>
@@ -108,25 +113,27 @@ export default function Home() {
         </div>
       </section>
 
-      <section className="wrap relative" aria-labelledby="past">
-        <Yarn className="max-md:hidden" d="M97 0C97 30 60 8 56 42C52 78 62 92 76 89C90 86 86 72 86 58" />
-        <Yarn className="md:hidden" d="M97 0C97 12 98.500 30 98.500 60V72C98.500 94 82 98 64 90" />
-        <div className="relative pb-28 pt-10">
-          <h2 id="past" className="text-5xl md:text-7xl">
-            Already on someone’s floor
-          </h2>
-          <div className="mt-10 grid grid-cols-2 gap-4 md:grid-cols-12 md:gap-8">
-            {pastWork.map((rug, i) => (
-              <div key={rug.slug} className={`bg-paper ${i ? "md:col-span-4 md:col-start-9" : "md:col-span-5 md:col-start-2"}`}>
-                <RugCard rug={rug} sizes="(min-width: 768px) 40vw, 50vw" />
-              </div>
-            ))}
+      {past.length > 0 && (
+        <section className="wrap relative" aria-labelledby="past">
+          <Yarn className="max-md:hidden" d="M97 0C97 30 60 8 56 42C52 78 62 92 76 89C90 86 86 72 86 58" />
+          <Yarn className="md:hidden" d="M97 0C97 12 98.500 30 98.500 60V72C98.500 94 82 98 64 90" />
+          <div className="relative pb-28 pt-10">
+            <h2 id="past" className="text-5xl md:text-7xl">
+              Already on someone’s floor
+            </h2>
+            <div className="mt-10 grid grid-cols-2 gap-4 md:grid-cols-12 md:gap-8">
+              {past.map((rug, i) => (
+                <div key={rug.id} className={`bg-paper ${i ? "md:col-span-4 md:col-start-9" : "md:col-span-5 md:col-start-2"}`}>
+                  <RugCard rug={rug} sizes="(min-width: 768px) 40vw, 50vw" />
+                </div>
+              ))}
+            </div>
+            <Link href="/gallery" className="btn mt-10 border-2 border-ink bg-paper hover:bg-ink hover:text-paper">
+              See past work
+            </Link>
           </div>
-          <Link href="/gallery" className="btn mt-10 border-2 border-ink bg-paper hover:bg-ink hover:text-paper">
-            See past work
-          </Link>
-        </div>
-      </section>
+        </section>
+      )}
     </>
   );
 }

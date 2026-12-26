@@ -10,7 +10,7 @@ export default async function SettingsPage() {
   return (
     <>
       <h1 className="text-4xl md:text-5xl">Settings</h1>
-      <p className="mb-8 mt-3 text-soft">Leave a blank line between paragraphs. Pages you haven’t written yet can stay empty.</p>
+      <p className="mb-8 mt-3 text-soft">Start a line with # to make it a heading, or with - to make a list. Each draft is only a starting point, so read it and make it yours.</p>
       <SettingsForm settings={await getSettings()} />
     </>
   );

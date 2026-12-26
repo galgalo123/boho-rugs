@@ -6,6 +6,8 @@ const league = League_Spartan({ variable: "--font-league", subsets: ["latin"] })
 const figtree = Figtree({ variable: "--font-figtree", subsets: ["latin"] });
 
 export const metadata: Metadata = {
+  metadataBase: new URL(process.env.SITE_URL ?? "http://localhost:3000"),
+  openGraph: { siteName: "Boho Rugs", type: "website", locale: "en_KE" },
   title: { default: "Boho Rugs", template: "%s | Boho Rugs" },
   description: "Hand-tufted rugs, ready to buy or made to order from your own idea.",
 };

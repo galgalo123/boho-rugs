@@ -1,0 +1,35 @@
+import { headers } from "next/headers";
+import { connection } from "next/server";
+import { cache } from "react";
+import { getBySlug, listGallery, listShop } from "./rugs";
+import { getSettings } from "./settings";
+
+// What public pages read. Each waits for a real visit, so a sold rug never shows from an old copy,
+// and is remembered for that one visit only.
+const onVisit = <Args extends unknown[], Result>(read: (...args: Args) => Promise<Result>) =>
+  cache(async (...args: Args) => {
+    await connection();
+    return read(...args);
+  });
+
+export const shopRugs = onVisit(listShop);
+export const galleryRugs = onVisit(listGallery);
+export const siteSettings = onVisit(getSettings);
+/** Nothing for hidden rugs. */
+export const publicRug = onVisit(async (slug: string) => {
+  const rug = await getBySlug(slug);
+  return rug?.status === "hidden" ? null : rug;
+});
+
+/** Sample photos mean the site still shows made-up rugs. */
+export const hasSamples = onVisit(async () => {
+  const all = (await Promise.all([shopRugs(), galleryRugs()])).flat();
+  return all.some((rug) => rug.photos.some((photo) => photo.key.startsWith("samples/")));
+});
+
+/** SITE_URL is set when the site goes online. Before that, use whichever address the visitor opened. */
+export async function siteUrl(): Promise<string> {
+  if (process.env.SITE_URL) return process.env.SITE_URL.replace(/\/$/, "");
+  const sent = await headers();
+  return `${sent.get("x-forwarded-proto") ?? "http"}://${sent.get("host") ?? "localhost:3000"}`;
+}

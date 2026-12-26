@@ -1,51 +1,65 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { NoPhoto } from "@/components/NoPhoto";
 import { PhotoGallery } from "@/components/PhotoGallery";
 import { RugCard } from "@/components/RugCard";
 import { RugInRoom } from "@/components/RugInRoom";
 import { SizeText, UnitSwitch } from "@/components/Units";
-import { photo, sampleRugs, shopRugs } from "@/db/sample-rugs";
+import { galleryRugs, publicRug, shopRugs, siteSettings, siteUrl } from "@/lib/public";
+import type { Rug } from "@/lib/rugs";
 import { formatKes, formatSize } from "@/lib/size";
-import { BUSINESS_WHATSAPP, whatsappLink } from "@/lib/whatsapp";
+import { storage } from "@/lib/storage";
+import { whatsappLink } from "@/lib/whatsapp";
 
-// Every rug page is built ahead of time, so there is no loading state to show.
-export const instant = false;
-
-export const generateStaticParams = () => sampleRugs.map(({ slug }) => ({ slug }));
+const sizeInFeet = (rug: Rug) => formatSize(rug.lengthCm, rug.widthCm, rug.shape, "ft");
 
 export async function generateMetadata({ params }: PageProps<"/rugs/[slug]">): Promise<Metadata> {
-  const { slug } = await params;
-  return { title: sampleRugs.find((r) => r.slug === slug)?.name };
+  const rug = await publicRug((await params).slug);
+  if (!rug) return { title: "Page not found" };
+  const cover = rug.photos[0];
+  const description = rug.description || `${rug.name}, a hand-tufted rug, ${sizeInFeet(rug)}.`;
+  return {
+    metadataBase: new URL(await siteUrl()),
+    title: rug.name,
+    description,
+    openGraph: { title: rug.name, description, ...(cover && { images: [{ url: storage.url(cover.key), width: cover.width, height: cover.height }] }) },
+  };
+}
+
+function orderButton(rug: Rug): { label: string; opening: string } {
+  const size = sizeInFeet(rug);
+  if (rug.status !== "for_sale") return { label: "Request something like this", opening: `I’d like something like ${rug.name} (${size}).` };
+  if (rug.priceKes === null) return { label: "Ask on WhatsApp", opening: `How much is ${rug.name} (${size})?` };
+  return { label: "Order on WhatsApp", opening: `I’d like to order ${rug.name} (${size}, ${formatKes(rug.priceKes)}).` };
 }
 
 export default async function RugPage({ params }: PageProps<"/rugs/[slug]">) {
-  const { slug } = await params;
-  const rug = sampleRugs.find((r) => r.slug === slug);
+  const rug = await publicRug((await params).slug);
   if (!rug) notFound();
 
-  const size = formatSize(rug.lengthCm, rug.widthCm, rug.shape, "ft");
-  const forSale = rug.status === "for_sale";
-  const message = forSale ? `Hi Boho Rugs, I’d like to order ${rug.name} (${size}, ${formatKes(rug.priceKes)}).` : `Hi Boho Rugs, I’d like something like ${rug.name} (${size}).`;
-  const others = shopRugs.filter((r) => r.slug !== rug.slug).slice(0, 3);
+  const [shop, gallery, settings, site] = await Promise.all([shopRugs(), galleryRugs(), siteSettings(), siteUrl()]);
+  const { label, opening } = orderButton(rug);
+  const message = `Hi Boho Rugs, ${opening}\n${site}/rugs/${rug.slug}`;
+  const others = [...shop, ...gallery].filter((r) => r.id !== rug.id).slice(0, 3);
 
   return (
     <div className="wrap pb-24 pt-6 md:pt-10">
       <div className="grid gap-8 md:grid-cols-12 md:gap-12">
         <div className="md:col-span-7">
-          <PhotoGallery
-            photos={[
-              { src: photo(rug.slug, 1), alt: `${rug.name} rug seen from above` },
-              { src: photo(rug.slug, 2), alt: `Close-up of the pile on ${rug.name}` },
-              { src: photo(rug.slug, 3), alt: `${rug.name} on the floor in front of a sofa` },
-            ]}
-          />
+          {rug.photos.length > 0 ? (
+            <PhotoGallery name={rug.name} photos={rug.photos.map((p, i) => ({ src: storage.url(p.key), alt: `${rug.name} rug, photo ${i + 1}` }))} />
+          ) : (
+            <div className="relative aspect-[4/5] bg-mist">
+              <NoPhoto />
+            </div>
+          )}
         </div>
         <div className="md:col-span-5">
           <div className="md:sticky md:top-8">
-            <h1 className="text-6xl lg:text-7xl">{rug.name}</h1>
+            <h1 className={`wrap-anywhere ${rug.name.length > 24 ? "text-4xl lg:text-5xl" : "text-6xl lg:text-7xl"}`}>{rug.name}</h1>
             <p className="mt-4 text-3xl font-bold">{rug.status === "past_work" ? "Sold" : formatKes(rug.priceKes)}</p>
-            <p className="mt-5 max-w-prose text-lg">{rug.description}</p>
+            {rug.description && <p className="mt-5 max-w-prose whitespace-pre-line text-lg wrap-anywhere">{rug.description}</p>}
             <div className="mt-7 flex items-center justify-between gap-4 border-y-2 border-ink py-4">
               <p className="whitespace-nowrap text-lg font-bold lg:text-xl">
                 <SizeText {...rug} />
@@ -53,15 +67,15 @@ export default async function RugPage({ params }: PageProps<"/rugs/[slug]">) {
               <UnitSwitch />
             </div>
             {rug.status === "reserved" && <p className="mt-6 text-lg font-bold">Someone has reserved this rug. We can make you something like it.</p>}
-            <a href={whatsappLink(BUSINESS_WHATSAPP, message)} target="_blank" rel="noreferrer" className="btn mt-6 w-full bg-blue text-lg text-paper hover:bg-blue-deep">
-              {forSale ? "Order on WhatsApp" : "Request something like this"}
+            <a href={whatsappLink(settings.whatsappNumber, message)} target="_blank" rel="noreferrer" className="btn mt-6 w-full bg-blue text-lg text-paper hover:bg-blue-deep">
+              {label}
             </a>
-            {forSale && <p className="mt-3 text-soft">We’ll confirm delivery and payment with you in the chat.</p>}
+            {rug.status === "for_sale" && <p className="mt-3 text-soft">We’ll confirm delivery and payment with you in the chat.</p>}
             <div className="mt-8 flex items-center gap-5">
               <RugInRoom {...rug} className="w-36 shrink-0" />
               <p>
                 Drawn to scale in a 12 × 12 ft bedroom.{" "}
-                <Link href="/size-guide" className="font-bold text-blue underline underline-offset-4">
+                <Link href={`/size-guide?${new URLSearchParams({ length: String(rug.lengthCm), width: String(rug.widthCm), shape: rug.shape })}`} className="font-bold text-blue underline underline-offset-4">
                   See it in your room
                 </Link>
               </p>
@@ -69,18 +83,20 @@ export default async function RugPage({ params }: PageProps<"/rugs/[slug]">) {
           </div>
         </div>
       </div>
-      <section className="mt-24" aria-labelledby="more">
-        <h2 id="more" className="text-4xl md:text-6xl">
-          More rugs
-        </h2>
-        <div className="mt-8 grid grid-cols-2 gap-4 md:grid-cols-3 md:gap-8">
-          {others.map((r, i) => (
-            <div key={r.slug} className={i === 2 ? "max-md:hidden" : ""}>
-              <RugCard rug={r} sizes="(min-width: 768px) 30vw, 50vw" />
-            </div>
-          ))}
-        </div>
-      </section>
+      {others.length > 0 && (
+        <section className="mt-24" aria-labelledby="more">
+          <h2 id="more" className="text-4xl md:text-6xl">
+            More rugs
+          </h2>
+          <div className="mt-8 grid grid-cols-2 gap-4 md:grid-cols-3 md:gap-8">
+            {others.map((r, i) => (
+              <div key={r.id} className={i === 2 ? "max-md:hidden" : ""}>
+                <RugCard rug={r} sizes="(min-width: 768px) 30vw, 50vw" />
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
     </div>
   );
 }
