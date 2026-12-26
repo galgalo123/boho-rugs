@@ -13,3 +13,10 @@ function internationalNumber(number: string): string {
 export function whatsappLink(number: string, message: string): string {
   return `https://wa.me/${internationalNumber(number)}?text=${encodeURIComponent(message)}`;
 }
+
+/** Kenyan numbers need all 12 digits. Others follow the international limit of 10 to 15. */
+export function isWhatsappNumber(number: string): boolean {
+  if (!/^[+\d\s()-]+$/.test(number)) return false;
+  const digits = internationalNumber(number);
+  return digits.startsWith("254") ? digits.length === 12 : /^[1-9]\d{9,14}$/.test(digits);
+}

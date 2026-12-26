@@ -1,10 +1,17 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useEffect } from "react";
 import { signIn } from "../actions";
 
 export function LoginForm() {
-  const [problem, action, busy] = useActionState(signIn, null);
+  const [{ signedIn, problem }, action, sending] = useActionState(signIn, { signedIn: false });
+  const busy = sending || signedIn;
+
+  useEffect(() => {
+    // A fresh load. Moving within the app would bring back the signed-out page, which returns here.
+    if (signedIn) window.location.replace("/admin");
+  }, [signedIn]);
+
   return (
     <form action={action} className="mt-8">
       <label htmlFor="password" className="block font-bold">

@@ -61,6 +61,16 @@
   transition: background-color 150ms, color 150ms;
 }
 
+@utility field {
+  width: 100%;
+  min-height: 3.25rem;
+  border: 2px solid var(--color-ink);
+  border-radius: 0.75rem;
+  background: var(--color-paper);
+  padding: 0.625rem 1rem;
+  font-size: 1.0625rem;
+}
+
 /* The yarn draws itself once, from the logo downwards. */
 @keyframes unspool {
   from {

@@ -24,7 +24,8 @@ export async function POST(request: NextRequest) {
     const key = `rugs/${rugId}/${randomUUID()}.webp`;
     await storage.put(key, data);
     try {
-      return Response.json(await addPhoto(rugId, { key, width, height }), { status: 201 });
+      const photo = await addPhoto(rugId, { key, width, height });
+      return Response.json({ ...photo, url: storage.url(key) }, { status: 201 });
     } catch (error) {
       await storage.remove(key); // Do not leave a file behind that no rug uses.
       throw error;

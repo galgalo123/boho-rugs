@@ -10,10 +10,12 @@ const PROBLEMS = {
   "no-password": "No password has been chosen yet. Run npm run set-password on your computer first.",
 };
 
-export async function signIn(_previous: string | null, form: FormData): Promise<string | null> {
+export type SignInState = { signedIn: boolean; problem?: string };
+
+export async function signIn(_previous: SignInState, form: FormData): Promise<SignInState> {
   const address = (await headers()).get("x-forwarded-for")?.split(",")[0].trim() || "unknown";
   const result = await attemptLogin(String(form.get("password") ?? ""), address);
-  if (result !== "ok") return PROBLEMS[result];
+  if (result !== "ok") return { signedIn: false, problem: PROBLEMS[result] };
 
   (await cookies()).set(SESSION_COOKIE, await createSession(), {
     httpOnly: true,
@@ -22,7 +24,7 @@ export async function signIn(_previous: string | null, form: FormData): Promise<
     path: "/",
     maxAge: SESSION_SECONDS,
   });
-  redirect("/admin");
+  return { signedIn: true };
 }
 
 export async function signOut(): Promise<void> {

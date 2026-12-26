@@ -6,6 +6,7 @@ import {
   addPhoto,
   createRug,
   deleteRug,
+  getById,
   getBySlug,
   listAll,
   listFeatured,
@@ -179,4 +180,30 @@ test("every table is closed to the public API", async () => {
   const db = await getDb();
   const open = await db.execute(sql`select relname from pg_class where relnamespace = 'public'::regnamespace and relkind = 'r' and not relrowsecurity`);
   expect((open as unknown as { rows: unknown[] }).rows).toEqual([]);
+});
+
+describe("cleaning up photo files", () => {
+  const add = (rugId: string, key: string) => addPhoto(rugId, { key, width: 1, height: 1 });
+
+  test("removing a photo says which file is no longer needed", async () => {
+    const { id } = await createRug(rug());
+    const photo = await add(id, "rugs/a.webp");
+    expect(await removePhoto(photo.id)).toBe("rugs/a.webp");
+    expect(await removePhoto(photo.id)).toBeNull();
+  });
+
+  test("deleting a rug says which files are no longer needed", async () => {
+    const { id } = await createRug(rug());
+    await add(id, "rugs/a.webp");
+    await add(id, "rugs/b.webp");
+    expect((await deleteRug(id)).sort()).toEqual(["rugs/a.webp", "rugs/b.webp"]);
+    expect(await deleteRug(id)).toEqual([]);
+  });
+});
+
+test("finds a rug to edit, and nothing for a made-up address", async () => {
+  const saved = await createRug(rug());
+  expect(await getById(saved.id)).toEqual(saved);
+  expect(await getById(MISSING)).toBeNull();
+  expect(await getById("nonsense")).toBeNull();
 });

@@ -78,8 +78,12 @@ export const listFeatured = () => find(and(rugs.featured, ne(rugs.status, "hidde
 /** Includes hidden rugs: the page decides what to show for them. */
 export const getBySlug = async (slug: string): Promise<Rug | null> => (await find(eq(rugs.slug, slug)))[0] ?? null;
 
+const isId = (id: string) => /^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(id);
+
+export const getById = async (id: string): Promise<Rug | null> => (isId(id) ? ((await find(eq(rugs.id, id)))[0] ?? null) : null);
+
 export async function rugExists(id: string): Promise<boolean> {
-  if (!/^[0-9a-f-]{36}$/i.test(id)) return false;
+  if (!isId(id)) return false;
   const db = await getDb();
   return (await db.$count(rugs, eq(rugs.id, id))) > 0;
 }
@@ -107,9 +111,14 @@ export async function markSold(id: string): Promise<Rug> {
   return findById(id);
 }
 
-export async function deleteRug(id: string): Promise<void> {
+/** Gives back the photo files that no rug uses any more. */
+export async function deleteRug(id: string): Promise<string[]> {
   const db = await getDb();
-  await db.delete(rugs).where(eq(rugs.id, id));
+  return db.transaction(async (tx) => {
+    const gone = await tx.delete(photos).where(eq(photos.rugId, id)).returning({ key: photos.key });
+    await tx.delete(rugs).where(eq(rugs.id, id));
+    return gone.map((p) => p.key);
+  });
 }
 
 /** Holds the rug until the change is finished, so two photo changes at once cannot clash. */
@@ -129,14 +138,15 @@ export async function addPhoto(rugId: string, photo: Pick<Photo, "key" | "width"
   });
 }
 
-/** Does nothing if the photo is already gone. */
-export async function removePhoto(photoId: string): Promise<void> {
+/** Gives back the photo file that is no longer used, or null if the photo was already gone. */
+export async function removePhoto(photoId: string): Promise<string | null> {
   const db = await getDb();
-  await db.transaction(async (tx) => {
+  return db.transaction(async (tx) => {
     const rugId = await lockRugOfPhoto(tx, photoId);
-    const [gone] = await tx.delete(photos).where(eq(photos.id, photoId)).returning({ position: photos.position });
-    if (!rugId || !gone) return;
+    const [gone] = await tx.delete(photos).where(eq(photos.id, photoId)).returning({ key: photos.key, position: photos.position });
+    if (!rugId || !gone) return null;
     await tx.update(photos).set({ position: sql`${photos.position} - 1` }).where(and(eq(photos.rugId, rugId), sql`${photos.position} > ${gone.position}`));
+    return gone.key;
   });
 }
 

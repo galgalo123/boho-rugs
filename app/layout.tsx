@@ -1,7 +1,5 @@
 import type { Metadata } from "next";
 import { Figtree, League_Spartan } from "next/font/google";
-import { SiteFooter } from "@/components/SiteFooter";
-import { SiteHeader } from "@/components/SiteHeader";
 import "./globals.css";
 
 const league = League_Spartan({ variable: "--font-league", subsets: ["latin"] });
@@ -19,12 +17,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:z-50 focus:bg-paper focus:p-4">
           Skip to content
         </a>
-        <p className="bg-mist px-5 py-2 text-center text-sm">Design preview. The rugs, names, prices and photos are samples.</p>
-        <SiteHeader />
-        <main id="main" className="flex-1">
-          {children}
-        </main>
-        <SiteFooter />
+        {children}
       </body>
     </html>
   );

@@ -80,8 +80,10 @@ describe("uploading", () => {
   });
 
   test("saves the photo on the rug and serves it back", async () => {
-    const { status, body } = await upload(await jpeg());
+    const { status, body: saved } = await upload(await jpeg());
     expect(status).toBe(201);
+    const { url, ...body } = saved;
+    expect(url).toBe(`/media/${body.key}`);
     expect(body).toEqual({ id: expect.any(String), key: expect.stringMatching(/\.webp$/), width: 300, height: 200, position: 0 });
     expect((await getBySlug("test"))!.photos).toEqual([body]);
 
@@ -155,4 +157,10 @@ test("online photos are sent to and removed from Supabase", async () => {
   expect(seen[1]).toContain("DELETE | /storage/v1/object/photos | Bearer test-key | application/json");
   expect(seen[1]).toContain('{"prefixes":["rugs/a.webp"]}');
   expect(online.url("rugs/a.webp")).toBe(`${base}/storage/v1/object/public/photos/rugs/a.webp`);
+});
+
+test("sample photos belong to the website, so removing one from a rug leaves the file alone", async () => {
+  await localStorage.put("samples/keep.webp", Buffer.from("x"));
+  await storage.remove("samples/keep.webp");
+  expect(existsSync(".data/test-photos/samples/keep.webp")).toBe(true);
 });

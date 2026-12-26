@@ -52,9 +52,11 @@ function current(): PhotoStorage {
   return supabaseStorage(SUPABASE_URL, SUPABASE_SERVICE_KEY);
 }
 
+/** Sample photos ship with the website itself. */
+const isSample = (key: string) => key.startsWith("samples/");
+
 export const storage: PhotoStorage = {
   put: (key, data) => current().put(key, data),
-  remove: (key) => current().remove(key),
-  // Sample photos ship with the website itself.
-  url: (key) => (key.startsWith("samples/") ? `/${key}` : current().url(key)),
+  remove: async (key) => (isSample(key) ? undefined : current().remove(key)),
+  url: (key) => (isSample(key) ? `/${key}` : current().url(key)),
 };
