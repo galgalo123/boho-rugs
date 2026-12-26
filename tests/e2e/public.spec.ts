@@ -112,23 +112,23 @@ test("a custom order opens WhatsApp with the questions we need answered", async 
 });
 
 test("information pages show the owner's text, and nothing unfinished", async ({ page }) => {
-  await page.goto("/care");
+  await page.goto("/faq");
   await expect(page.getByText("still being written")).toBeVisible();
 
   await signIn(page);
   await page.goto("/admin/settings");
   await page.getByLabel("Rug care").fill("# Every week\n\nVacuum it.\n\n- Blot spills\n- <b>Never</b> bleach");
-  await page.getByLabel("About you").fill("");
-  await page.getByRole("button", { name: "Use our draft for About you" }).click();
-  await expect(page.getByLabel("About you")).toHaveValue(/12 September 2025/);
-  await expect(page.getByText("About you isn’t on the site yet")).toBeVisible();
+  await page.getByLabel("Questions and answers").fill("");
+  await page.getByRole("button", { name: "Use our draft for Questions and answers" }).click();
+  await expect(page.getByLabel("Questions and answers")).toHaveValue(/How long does it take/);
+  await expect(page.getByText("Questions and answers isn’t on the site yet")).toBeVisible();
   await page.getByRole("button", { name: "Save settings" }).click();
   await expect(page.getByRole("status")).toContainText("Saved");
 
   await page.goto("/care");
   await expect(page.getByRole("heading", { name: "Every week" })).toBeVisible();
   await expect(page.getByRole("main").getByRole("listitem").nth(1)).toHaveText("<b>Never</b> bleach");
-  await page.goto("/about");
+  await page.goto("/faq");
   await expect(page.getByText("still being written")).toBeVisible();
   await expect(page.getByRole("main")).not.toContainText("[");
 });

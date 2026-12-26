@@ -167,8 +167,8 @@ describe("photos", () => {
 });
 
 describe("settings", () => {
-  test("start with the business WhatsApp number, our agreed policies and other pages empty", async () => {
-    expect(await getSettings()).toEqual({ whatsappNumber: "+254 110 671 507", about: "", care: "", faq: "", policies: DRAFTS.policies });
+  test("start with the business WhatsApp number, our finished page texts, and nothing for a page with gaps", async () => {
+    expect(await getSettings()).toEqual({ whatsappNumber: "+254 110 671 507", about: DRAFTS.about, care: DRAFTS.care, faq: "", policies: DRAFTS.policies });
   });
 
   test("keep the last saved version", async () => {

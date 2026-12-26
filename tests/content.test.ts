@@ -21,9 +21,8 @@ describe("page text", () => {
   });
 
   test("drafts that need facts from the owner cannot go live as they are", () => {
-    for (const page of ["about", "faq"] as const) expect(isUnfinished(DRAFTS[page])).toBe(true);
-    // The policies are agreed, so they are complete.
-    expect(isUnfinished(DRAFTS.policies)).toBe(false);
+    expect(isUnfinished(DRAFTS.faq)).toBe(true);
+    for (const page of ["about", "care", "policies"] as const) expect(isUnfinished(DRAFTS[page])).toBe(false);
   });
 });
 

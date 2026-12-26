@@ -27,32 +27,73 @@ export const isUnfinished = (text: string) => !text.trim() || /\[[^\]]*\]/.test(
 export type PageText = "about" | "care" | "faq" | "policies";
 
 export const DRAFTS: Record<PageText, string> = {
-  about: `Boho Rugs makes tufted rugs by hand in [your town or area]. We started on 12 September 2025.
+  about: `Boho Rugs is a rug tufting studio based in Nairobi, Kenya. We make one of one rugs by hand for beautiful homes.
 
-[Why did you start making rugs? Two or three sentences in your own words.]
+The studio opened on 12 September 2025, and it’s a one-person workshop. The person who answers your message is the person who makes your rug, from the first sketch to the final trim.
 
-Every rug is one of one. We make our own designs, and we make yours: send a picture and we'll work out the size, colours and price with you.
+Some rugs are our own designs. Others start with you: a photo, a sketch, a logo, a character you love, or an idea you can only describe. Either way, each rug is made once.
 
-# How a rug is made
-- We draw the design onto cloth stretched over a frame.
-- We fill it in with yarn, one colour at a time, using a tufting gun.
-- We glue the back so the yarn stays put.
-- We [describe your finishing: backing cloth, trimming, carving].`,
-  care: `# Every week
-Vacuum gently, without a spinning brush. The brush can pull the yarn.
+Here’s how yours goes from an idea to your floor.
 
-# Spills
-- Blot straight away with a clean, dry cloth. Don't rub.
-- Dab with a little mild soap in cool water, then blot dry.
-- Let it dry flat, away from strong sun.
+# 1. Design and size
+We settle the picture, the size and the shape with you. Very thin lines and tiny letters get lost in yarn, so we simplify the design where it needs it. Then you get a price and a finish date.
 
-# Please don't
-- Put the rug in a washing machine.
-- Soak it. Water can weaken the glue on the back.
-- Pull a loose thread. Trim it level with scissors.
+# 2. Choosing the yarn
+We match your colours to acrylic yarn. It’s soft underfoot, comes in a wide range of colours and is easy to spot clean. We gather enough of each colour before starting, because the same colour can look slightly different from one batch to the next.
+
+# 3. Setting up the frame
+Strong tufting cloth is stretched over a frame until it’s tight as a drum. Your design is traced onto it in reverse, because a rug is tufted from the back.
+
+# 4. Tufting
+This is where the rug appears. A tufting gun, steered by hand, punches yarn through the cloth thousands of times. Each shape is outlined and filled in one colour at a time, with the rows close together so the rug feels full and thick.
+
+# 5. Gluing and backing
+Glue is spread across the back to lock every tuft in place, then left to dry fully. The rug comes off the frame, the edges are tidied, and a non-slip backing fabric goes on. It covers the glue, gives a clean finish and helps the rug stay put.
+
+# 6. Shaving and carving
+A freshly tufted rug is shaggy and uneven. We shave the top level, then carve along the lines between colours. Carving makes the edges crisp, brings out the finer details and gives the design its raised look.
+
+# 7. Final check and delivery
+Stray strands are trimmed, loose fluff is vacuumed out and the whole rug is checked. For a custom rug, you see photos or video of it finished before you pay the balance. Then it’s on its way to you, ready to roll out.`,
+  care: `Your rug is tufted by hand with acrylic yarn, glued at the back and finished with a non-slip backing fabric. Acrylic is easy to look after. The glue is the part to protect, so keep the back dry and keep heat away.
+
+# Every week
+- Vacuum with suction only. Turn off the spinning brush, because it can pull the yarn out.
+- Run your hand over the rug to find the smooth direction, and vacuum that way.
+- Take small rugs outside and give them a gentle shake.
+
+# When something spills
+- Lift off anything solid, then press a clean, dry white cloth on the spill straight away. Don’t rub.
+- Mix a drop of clear, mild dish soap into a cup of cool water. Test it on a hidden corner first.
+- Dampen a cloth, wring it out well and dab from the outside of the mark towards the middle.
+- Dab again with plain cool water to take the soap out.
+- Press with a dry towel, then let the rug dry flat with air moving around it, out of strong sun.
+
+# Tougher marks
+- Mud: let it dry completely, scrape it off gently with a spoon, then vacuum.
+- Oil or grease: sprinkle on baking soda or cornflour, wait 15 minutes, vacuum, then dab with the soapy water.
+- Tea or coffee: blot, then dab with the soapy water. If a mark stays, add a teaspoon of white vinegar to the cup.
+- Pet accidents: blot straight away and use a cleaner made for pet stains. Heat sets the stain and the smell.
+
+# If the rug gets soaked
+Lay it flat on dry towels and press the water out from both sides. Don’t wring it or hang it up wet, because the weight can stretch it. Dry it flat in the shade with a fan or open windows, then turn it over so the back dries fully too.
+
+# Please don’t
+- Put it in a washing machine or tumble dryer.
+- Soak it, hose it down or steam clean it.
+- Use bleach or strong stain removers.
+- Use an iron or hair dryer on it. Heat can damage acrylic yarn and loosen the glue.
+- Pull a loose strand. Snip it level with scissors.
+- Keep it somewhere that is often wet, like a bathroom.
 
 # Keep it looking good
-A new rug may shed a little fluff at first. Turn it now and then so it wears evenly, and use a non-slip pad on smooth floors.`,
+- A new rug sheds a little fluff for the first few weeks. It’s left over from shaving, and it settles with vacuuming.
+- Turn the rug round every few months so it wears evenly.
+- The backing grips best on a clean, dry floor, so sweep underneath now and then.
+- To store it, roll it loosely with the yarn on the inside. Folding can crack the glue.
+
+# Using a carpet cleaner
+Tell them first that this is a glue-backed, hand-tufted acrylic rug. Ask for a low-moisture clean, with no soaking and no steam. If you’re not sure about a stain, send us a photo before you try anything.`,
   faq: `# Can you make a rug from my picture?
 Yes. Send it on WhatsApp with the size you want and we'll tell you if it works as a rug.
 

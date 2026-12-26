@@ -12,7 +12,7 @@ Go to `/admin` on your website and sign in. It works the same on a phone and a c
 
 **Hide a rug.** Open it, change its status to **Hidden**, and save. Only you can see it.
 
-**Change your WhatsApp number or page texts.** Open **Settings**. Where a page has no text yet, you can start from our draft. Anything in [square brackets] is for you to fill in. Customers won't see that page's text until every bracket is filled in or removed.
+**Change your WhatsApp number or page texts.** Open **Settings**. About, Rug care and Policies already have text, which you can change. Where a page has no text yet, you can start from our draft. Anything in [square brackets] is for you to fill in. Customers won't see that page's text until every bracket is filled in or removed.
 
 ## Resetting your password
 
