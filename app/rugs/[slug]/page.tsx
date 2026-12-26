@@ -7,6 +7,10 @@ import { RugInRoom } from "@/components/RugInRoom";
 import { SizeText, UnitSwitch } from "@/components/Units";
 import { photo, sampleRugs, shopRugs } from "@/db/sample-rugs";
 import { formatKes, formatSize } from "@/lib/size";
+import { whatsappLink } from "@/lib/whatsapp";
+
+// Waiting for the owner's number. It moves to Settings with the admin pages.
+const WHATSAPP_NUMBER = "";
 
 // Every rug page is built ahead of time, so there is no loading state to show.
 export const instant = false;
@@ -52,7 +56,7 @@ export default async function RugPage({ params }: PageProps<"/rugs/[slug]">) {
               <UnitSwitch />
             </div>
             {rug.status === "reserved" && <p className="mt-6 text-lg font-bold">Someone has reserved this rug. We can make you something like it.</p>}
-            <a href={`https://wa.me/?text=${encodeURIComponent(message)}`} target="_blank" rel="noreferrer" className="btn mt-6 w-full bg-blue text-lg text-paper hover:bg-blue-deep">
+            <a href={whatsappLink(WHATSAPP_NUMBER, message)} target="_blank" rel="noreferrer" className="btn mt-6 w-full bg-blue text-lg text-paper hover:bg-blue-deep">
               {forSale ? "Order on WhatsApp" : "Request something like this"}
             </a>
             {forSale && <p className="mt-3 text-soft">We’ll confirm delivery and payment with you in the chat.</p>}
