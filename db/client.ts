@@ -1,4 +1,5 @@
 import type { PgDatabase, PgQueryResultHKT } from "drizzle-orm/pg-core";
+import { lockFolder } from "./lock";
 import * as schema from "./schema";
 
 export type Db = PgDatabase<PgQueryResultHKT, typeof schema>;
@@ -19,7 +20,10 @@ async function connectLocal(dir: string): Promise<Db> {
   const { PGlite } = await import("@electric-sql/pglite");
   const { drizzle } = await import("drizzle-orm/pglite");
   const { migrate } = await import("drizzle-orm/pglite/migrator");
-  if (!dir.startsWith("memory://")) await mkdir(dir, { recursive: true });
+  if (!dir.startsWith("memory://")) {
+    await mkdir(dir, { recursive: true });
+    lockFolder(`${dir}.lock`);
+  }
   const db = drizzle(new PGlite(dir), { schema });
   await migrate(db, MIGRATIONS);
   return db as unknown as Db;
@@ -30,6 +34,9 @@ const store = globalThis as typeof globalThis & { bohoDb?: Promise<Db> };
 
 export function getDb(): Promise<Db> {
   const url = process.env.DATABASE_URL;
-  store.bohoDb ??= url ? connectOnline(url) : connectLocal(process.env.LOCAL_DB_DIR ?? ".data/db");
+  store.bohoDb ??= (url ? connectOnline(url) : connectLocal(process.env.LOCAL_DB_DIR ?? ".data/db")).catch((error) => {
+    store.bohoDb = undefined; // Let the next request try again.
+    throw error;
+  });
   return store.bohoDb;
 }

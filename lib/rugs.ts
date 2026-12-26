@@ -78,6 +78,12 @@ export const listFeatured = () => find(and(rugs.featured, ne(rugs.status, "hidde
 /** Includes hidden rugs: the page decides what to show for them. */
 export const getBySlug = async (slug: string): Promise<Rug | null> => (await find(eq(rugs.slug, slug)))[0] ?? null;
 
+export async function rugExists(id: string): Promise<boolean> {
+  if (!/^[0-9a-f-]{36}$/i.test(id)) return false;
+  const db = await getDb();
+  return (await db.$count(rugs, eq(rugs.id, id))) > 0;
+}
+
 export async function createRug(input: RugInput): Promise<Rug> {
   const db = await getDb();
   const base = slugify(input.name);

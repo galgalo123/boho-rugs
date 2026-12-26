@@ -67,3 +67,13 @@ export const owner = pgTable(
   },
   (t) => [check("owner_one_row", sql`${t.id} = 1`)],
 ).enableRLS();
+
+export const loginAttempts = pgTable(
+  "login_attempts",
+  {
+    id: uuid().primaryKey().defaultRandom(),
+    address: text().notNull(),
+    at: timestamp({ withTimezone: true }).notNull(),
+  },
+  (t) => [index("login_attempts_address_at").on(t.address, t.at)],
+).enableRLS();
