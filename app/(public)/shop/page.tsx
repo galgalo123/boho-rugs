@@ -6,6 +6,9 @@ import { shopRugs } from "@/lib/public";
 
 export const metadata: Metadata = { title: "Shop", description: "Hand-tufted rugs that are finished and ready to buy. Each one is one of one." };
 
+// Waits for the current details, as the layout above explains.
+export const instant = false;
+
 export default async function Shop() {
   const rugs = await shopRugs();
   return (

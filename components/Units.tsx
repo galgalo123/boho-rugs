@@ -9,7 +9,7 @@ const subscribe = (notify: () => void) => {
   return () => window.removeEventListener(EVENT, notify);
 };
 const read = (): Unit => (localStorage.getItem("unit") === "cm" ? "cm" : "ft");
-const useUnit = () => useSyncExternalStore(subscribe, read, () => "ft" as Unit);
+export const useUnit = () => useSyncExternalStore(subscribe, read, () => "ft" as Unit);
 
 export function UnitSwitch() {
   const unit = useUnit();

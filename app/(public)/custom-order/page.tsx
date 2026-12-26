@@ -23,6 +23,9 @@ const bring = [
   ["Date and budget", "Only if you have them. They help us tell you what’s possible."],
 ] as const;
 
+// Waits for the current details, as the layout above explains.
+export const instant = false;
+
 export default async function CustomOrder() {
   const { whatsappNumber } = await siteSettings();
   return (

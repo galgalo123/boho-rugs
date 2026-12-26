@@ -34,6 +34,9 @@ function orderButton(rug: Rug): { label: string; opening: string } {
   return { label: "Order on WhatsApp", opening: `I’d like to order ${rug.name} (${size}, ${formatKes(rug.priceKes)}).` };
 }
 
+// Waits for the current details, as the layout above explains.
+export const instant = false;
+
 export default async function RugPage({ params }: PageProps<"/rugs/[slug]">) {
   const rug = await publicRug((await params).slug);
   if (!rug) notFound();

@@ -1,6 +1,6 @@
 import type { RugInput, Status } from "./rugs";
 import type { Settings } from "./settings";
-import { parseLength, type Shape, type Unit } from "./size";
+import { CM_PER_FT, parseLength, type Shape, type Unit } from "./size";
 import { isWhatsappNumber } from "./whatsapp";
 
 // Shared by the admin forms (in the browser) and the actions that save them (on the server).
@@ -8,7 +8,6 @@ import { isWhatsappNumber } from "./whatsapp";
 export const SHAPE_LABELS: Record<Shape, string> = { rectangle: "Rectangle", round: "Round", runner: "Runner (long and narrow)", irregular: "Cut to shape" };
 export const STATUS_LABELS: Record<Status, string> = { for_sale: "For sale", reserved: "Reserved", past_work: "Past work", hidden: "Hidden" };
 
-const CM_PER_FT = 30.48;
 const MAX_NAME = 80;
 const MAX_PRICE = 10_000_000;
 

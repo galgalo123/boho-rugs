@@ -6,6 +6,9 @@ import { galleryRugs } from "@/lib/public";
 
 export const metadata: Metadata = { title: "Gallery", description: "Rugs we’ve made that already have a home. See one you like and ask for something like it." };
 
+// Waits for the current details, as the layout above explains.
+export const instant = false;
+
 export default async function Gallery() {
   const rugs = await galleryRugs();
   return (

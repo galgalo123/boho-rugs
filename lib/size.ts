@@ -1,7 +1,7 @@
 export type Unit = "ft" | "cm";
 export type Shape = "rectangle" | "round" | "runner" | "irregular";
 
-const CM_PER_FT = 30.48;
+export const CM_PER_FT = 30.48;
 
 function inUnit(cm: number, unit: Unit): string {
   return unit === "ft" ? String(Math.round((cm / CM_PER_FT) * 10) / 10) : String(Math.round(cm));

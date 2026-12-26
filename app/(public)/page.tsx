@@ -17,6 +17,9 @@ const steps = [
   ["Roll it out", "See the finished rug first, pay the balance, and we’ll send it to you."],
 ] as const;
 
+// Waits for the current details, as the layout above explains.
+export const instant = false;
+
 export default async function Home() {
   const { hero, ready, past } = homeRugs(...(await Promise.all([shopRugs(), galleryRugs()])));
   return (

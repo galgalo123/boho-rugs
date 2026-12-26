@@ -118,6 +118,7 @@ test("information pages show the owner's text, and nothing unfinished", async ({
   await signIn(page);
   await page.goto("/admin/settings");
   await page.getByLabel("Rug care").fill("# Every week\n\nVacuum it.\n\n- Blot spills\n- <b>Never</b> bleach");
+  await page.getByLabel("About you").fill("");
   await page.getByRole("button", { name: "Use our draft for About you" }).click();
   await expect(page.getByLabel("About you")).toHaveValue(/12 September 2025/);
   await expect(page.getByText("About you isn’t on the site yet")).toBeVisible();

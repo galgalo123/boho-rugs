@@ -1,36 +1,63 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Boho Rugs website
 
-## Getting Started
+## Looking after your rugs
 
-First, run the development server:
+Go to `/admin` on your website and sign in. It works the same on a phone and a computer.
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+**Add a rug.** Tap **Add a rug**. Fill in the name, price and size, choose your photos, and save. Leave the price empty and customers see "Ask for price". The first photo is the cover, and you can choose another.
+
+**Mark a rug sold.** On **Your rugs**, tap **Mark as sold** beside it. It leaves the shop and joins the gallery. If you tapped by mistake, tap **Undo**.
+
+**Hold a rug for someone.** Open the rug, change its status to **Reserved**, and save. Customers still see it but can't order it.
+
+**Hide a rug.** Open it, change its status to **Hidden**, and save. Only you can see it.
+
+**Change your WhatsApp number or page texts.** Open **Settings**. Where a page has no text yet, you can start from our draft. Anything in [square brackets] is for you to fill in. Customers won't see that page's text until every bracket is filled in or removed.
+
+## Resetting your password
+
+You need the computer this folder is on. Stop the website first (press Ctrl+C where it is running), then run:
+
+```powershell
+npm run set-password
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Nothing shows while you type. That is normal. This changes the password for the website on this computer. For the live website, see the last section.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Seeing the website on this computer
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```powershell
+npm run dev
+```
 
-## Learn More
+Then open http://localhost:3000. Only one copy can run at a time.
 
-To learn more about Next.js, take a look at the following resources:
+Your rugs are saved in the `.data` folder. **Copy that folder somewhere safe now and then**: it is not backed up anywhere else.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Putting it online (not done yet)
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+Checked on 26 December 2026. Prices are in US dollars before tax, and can change.
 
-## Deploy on Vercel
+| What | To start | Safer once orders matter |
+| --- | --- | --- |
+| Hosting | Netlify Free, $0 | Netlify Personal, $9 a month |
+| Rugs and photos | Supabase Free, $0 | Supabase Pro, from $25 a month |
+| Address (.co.ke) | about KES 1,000 to 1,600 a year | the same |
+| **Total** | **about KES 1,000 to 1,600 a year** | **about $34 a month, plus the address** |
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+- Vercel's free plan is for personal use only, so a shop would need its $20 a month plan. Netlify said its free plan allows business sites when it launched (November 2024). Check its terms again before signing up.
+- Netlify Free stops at 300 credits a month, and Supabase Free pauses after a week without use and has no daily backups. Free is fine for trying it out.
+- The website has not been tried on Netlify yet. Test it there on a private link before choosing.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Steps, for whoever does the launch:
+
+1. Create a Supabase project and a **public** storage bucket named `photos`.
+2. Set these on the hosting: `DATABASE_URL` (the pooler address), `SUPABASE_URL`, `SUPABASE_SERVICE_KEY`, `SESSION_SECRET` (a new random one, at least 32 characters) and `SITE_URL` (the full https address).
+3. With the live `DATABASE_URL` set in the terminal, run `npm run migrate`, then `npm run set-password`.
+4. Sign in, add the real rugs, and fill in Settings. The sample rugs stay on this computer.
+5. Check that the hosting sets `x-forwarded-for` itself. The limit on wrong password guesses relies on it.
+6. From a phone, upload a photo and send yourself a WhatsApp message from a rug page.
+
+## For developers
+
+Next.js, with Drizzle for the database. `npm test` runs the quick checks, `npm run test:e2e` runs the browser checks (needs Microsoft Edge), and `npm run lint` checks the code.

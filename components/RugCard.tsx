@@ -7,7 +7,7 @@ import { NoPhoto } from "./NoPhoto";
 import { RugInRoom } from "./RugInRoom";
 import { SizeText } from "./Units";
 
-export function RugCard({ rug, sizes, eager = false }: { rug: Rug; sizes: string; eager?: boolean }) {
+export function RugCard({ rug, sizes, eager = false, heading: Heading = "h3" }: { rug: Rug; sizes: string; eager?: boolean; heading?: "h2" | "h3" }) {
   const [cover, ...rest] = rug.photos;
   const last = rest.at(-1);
   return (
@@ -15,15 +15,15 @@ export function RugCard({ rug, sizes, eager = false }: { rug: Rug; sizes: string
       <div className="relative aspect-[4/5] overflow-hidden bg-mist">
         {cover ? <Image src={storage.url(cover.key)} alt={`${rug.name} rug`} fill sizes={sizes} loading={eager ? "eager" : "lazy"} className="object-cover" /> : <NoPhoto />}
         {last && <Image src={storage.url(last.key)} alt="" fill sizes={sizes} className="object-cover opacity-0 transition-opacity duration-300 group-hover:opacity-100 max-md:hidden" />}
-        {rug.status === "reserved" && <p className="absolute left-0 top-4 bg-yarn px-3 py-1 text-lg font-extrabold text-paper">Reserved</p>}
+        {rug.status === "reserved" && <p className="absolute left-0 top-4 bg-yarn px-3 py-1 text-xl font-extrabold text-paper">Reserved</p>}
       </div>
       <div className="mt-3 flex items-start justify-between gap-2 md:gap-3">
         <div className="min-w-0">
-          <h3 className="text-2xl wrap-anywhere">
+          <Heading className="text-2xl wrap-anywhere">
             <Link href={`/rugs/${rug.slug}`} className="after:absolute after:inset-0 group-hover:text-blue">
               {rug.name}
             </Link>
-          </h3>
+          </Heading>
           <p className="mt-1 whitespace-nowrap text-soft max-md:text-[0.95rem]">
             <SizeText {...rug} />
           </p>
