@@ -9,8 +9,8 @@ import { photo, sampleRugs, shopRugs } from "@/db/sample-rugs";
 import { formatKes, formatSize } from "@/lib/size";
 import { whatsappLink } from "@/lib/whatsapp";
 
-// Waiting for the owner's number. It moves to Settings with the admin pages.
-const WHATSAPP_NUMBER = "";
+// The owner's business number. It moves to Settings with the admin pages.
+const WHATSAPP_NUMBER = "+254 110 671 507";
 
 // Every rug page is built ahead of time, so there is no loading state to show.
 export const instant = false;
