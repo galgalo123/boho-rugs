@@ -1,3 +1,6 @@
+/** The owner's business number, used until a different one is saved in Settings. */
+export const BUSINESS_WHATSAPP = "+254 110 671 507";
+
 /** Kenyan numbers in any common form become 254XXXXXXXXX, the form WhatsApp links need. */
 function internationalNumber(number: string): string {
   const digits = number.replace(/\(0\)/, "").replace(/\D/g, "").replace(/^00/, "");

@@ -13,7 +13,7 @@ const steps = [
 ] as const;
 
 export default function Home() {
-  const [checker, daisy, sun, , river] = shopRugs;
+  const [checker, daisy, sun, , label] = shopRugs;
   return (
     <>
       <section className="wrap relative">
@@ -56,7 +56,7 @@ export default function Home() {
               <RugCard rug={daisy} sizes="(min-width: 768px) 30vw, 50vw" />
             </div>
             <div className="bg-paper md:col-span-4 md:col-start-2">
-              <RugCard rug={river} sizes="(min-width: 768px) 30vw, 50vw" />
+              <RugCard rug={label} sizes="(min-width: 768px) 30vw, 50vw" />
             </div>
             <div className="col-span-2 self-center max-md:bg-paper md:col-span-5 md:col-start-8 md:p-6">
               <p className="font-display text-3xl font-extrabold leading-none tracking-tight md:text-4xl">Each rug is one of one. When it’s sold, it moves to the gallery.</p>
