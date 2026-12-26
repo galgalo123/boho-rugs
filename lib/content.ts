@@ -63,31 +63,42 @@ Every design is different, so we price each one ourselves. Send your idea and we
 Usually [how many days or weeks]. We give you a finish date with your price.
 
 # Do I pay everything at once?
-For a custom rug you pay a deposit before we start. You see the finished rug, then pay the balance before we send it.
+For a custom rug you pay a 50% deposit before we start. You see the finished rug, then pay the balance before we send it.
 
 # Do you deliver?
 [Where you deliver, what it costs, and whether people can collect.]
 
 # Can you make a second one the same?
 Each rug is one of one, but we're happy to make something like it.`,
-  policies: `# Deposits
-Work on a custom rug starts once you've paid a deposit of [how much, for example 50%] of the price.
+  policies: `# Custom rugs: price and deposit
+- Every design is different, so we price each rug ourselves. A price we give you holds for 7 days.
+- You pay a deposit of 50% of the rug’s price to confirm your order. Work starts only once it’s paid.
+- We give you a finish date with your price. If it changes, we’ll tell you.
 
-# Balance
-We show you the finished rug first. You pay the balance and the delivery fee before we send it.
+# Paying the balance
+- We show you photos or video of the finished rug first.
+- You then pay the rest of the price plus the delivery fee. We send the rug once that’s paid.
+- For example, on a KES 12,000 rug with KES 500 delivery, the deposit is KES 6,000 and the balance is KES 6,500.
+
+# If we don’t hear from you
+When your rug is ready we’ll remind you about the balance after 3 days and again after 7 days. If it still isn’t paid after 14 days, we may cancel the order, keep the deposit and sell the rug.
 
 # If you cancel
-If work hasn't started, you get your deposit back. Once work has started we keep the deposit, because the yarn and time are already spent.
+- Before work has started, you get your deposit back.
+- Once work has started we keep the deposit, because the yarn and time are already spent.
 
-# If we can't finish your rug
-You get all your money back.
+# If we can’t finish your rug
+If we can’t finish your order, you get all your money back.
 
-# Returns
-[What happens if a rug arrives damaged or isn't what was agreed, and how many days someone has to tell you.]
+# Rugs in the shop
+Each one is one of one. You pay the full price plus delivery before we send it.
 
 # Delivery
-[Areas, cost and how long it takes.]
+The delivery fee depends on where you are. We agree it with you before you pay the balance, and check your address before the rug leaves us.
+
+# If something is wrong
+Message us on WhatsApp as soon as your rug arrives, with photos of the problem, so we can sort it out with you.
 
 # Your privacy
-When you message us we use your name, number, address and photos only to make and deliver your order. Ask us and we'll delete them. We show photos of rugs we've made, and we'll ask first if the design is personal to you.`,
+When you message us we use your name, number, address and photos only to make and deliver your order. Ask us and we’ll delete them. We show photos of rugs we’ve made, and we’ll ask first if the design is personal to you.`,
 };

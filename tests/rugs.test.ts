@@ -20,6 +20,7 @@ import {
   versionOf,
   type RugInput,
 } from "@/lib/rugs";
+import { DRAFTS } from "@/lib/content";
 import { getSettings, saveSettings } from "@/lib/settings";
 
 const rug = (over: Partial<RugInput> = {}): RugInput => ({
@@ -166,8 +167,8 @@ describe("photos", () => {
 });
 
 describe("settings", () => {
-  test("start with the business WhatsApp number and empty pages", async () => {
-    expect(await getSettings()).toEqual({ whatsappNumber: "+254 110 671 507", about: "", care: "", faq: "", policies: "" });
+  test("start with the business WhatsApp number, our agreed policies and other pages empty", async () => {
+    expect(await getSettings()).toEqual({ whatsappNumber: "+254 110 671 507", about: "", care: "", faq: "", policies: DRAFTS.policies });
   });
 
   test("keep the last saved version", async () => {

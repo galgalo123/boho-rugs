@@ -159,3 +159,65 @@ test("every page links to our Instagram and TikTok", async ({ page }) => {
     await expect(follow.getByRole("link", { name: "TikTok" })).toHaveAttribute("href", "https://www.tiktok.com/@bohorugs.ke");
   }
 });
+
+test("on a phone the menu slides in from the side, and closes in every usual way", async ({ page }) => {
+  await page.goto("/");
+  const open = page.getByRole("button", { name: "Menu" });
+  const menu = page.getByRole("dialog", { name: "Menu" });
+  await expect(menu).toBeHidden();
+
+  await open.click();
+  await expect(menu).toBeVisible();
+  await expect.poll(async () => Math.round((await menu.boundingBox())!.x + (await menu.boundingBox())!.width)).toBe(375);
+  const box = (await menu.boundingBox())!;
+  expect(box.x).toBeGreaterThan(40); // The page still shows beside it.
+  expect(box.height).toBe(812);
+
+  await page.keyboard.press("Escape");
+  await expect(menu).toBeHidden();
+  await expect(open).toBeFocused();
+
+  await open.click();
+  await menu.getByRole("button", { name: "Close" }).click();
+  await expect(menu).toBeHidden();
+
+  await open.click();
+  await expect(menu).toBeVisible();
+  await page.waitForTimeout(400);
+  await page.mouse.click(15, 500);
+  await expect(menu).toBeHidden();
+
+  await open.click();
+  await menu.getByRole("link", { name: "Gallery" }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "Gallery" })).toBeVisible();
+  await expect(menu).toBeHidden();
+});
+
+test("the thread on the home page is unbroken from the logo to the end on a phone", async ({ page }) => {
+  for (const width of [320, 375, 430]) {
+    await page.setViewportSize({ width, height: 812 });
+    await page.goto("/");
+    await expect(page.getByRole("heading", { name: "Already on someone’s floor" })).toBeAttached();
+    const ends = await page.evaluate(() =>
+      [...document.querySelectorAll<SVGPathElement>("main svg path[vector-effect]")]
+        .filter((path) => path.getBoundingClientRect().height > 0)
+        .map((path) => {
+          const at = (length: number) => {
+            const p = path.getPointAtLength(length).matrixTransform(path.getScreenCTM()!);
+            return { x: p.x, y: p.y + scrollY };
+          };
+          return { start: at(0), end: at(path.getTotalLength()) };
+        })
+        .sort((a, b) => a.start.y - b.start.y),
+    );
+    expect(ends.length).toBeGreaterThan(20);
+    const breaks = ends.slice(1).filter(({ start }, i) => Math.hypot(start.x - ends[i].end.x, start.y - ends[i].end.y) > 3);
+    expect(breaks, `at ${width}`).toEqual([]);
+    await noSidewaysScroll(page);
+  }
+});
+
+test("our agreed policies show until the owner writes their own", async ({ page }) => {
+  await page.goto("/policies");
+  for (const words of ["50% of the rug’s price", "14 days", "you get all your money back"]) await expect(page.getByRole("main")).toContainText(words);
+});
