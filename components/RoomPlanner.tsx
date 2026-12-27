@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { convertTyped, SHAPE_LABELS } from "@/lib/forms";
-import { COMMON_SIZES, fitRug, longFirst, ROOMS, type Box, type RoomKind } from "@/lib/room";
+import { BIGGEST, COMMON_SIZES, fitRug, longFirst, ROOMS, type Box, type RoomKind } from "@/lib/room";
 import { formatSize, parseLength, type Shape, type Unit } from "@/lib/size";
 import { Field } from "./FormParts";
 import { RoomView } from "./RoomView";
@@ -142,6 +142,7 @@ export function RoomPlanner({ start }: { start: Box & { shape: Shape } }) {
               {box("rugLength", shape === "round" ? "Rug, across" : "Rug length")}
               {shape !== "round" && box("rugWidth", "Rug width")}
             </div>
+            <p className="mt-3 text-soft">The biggest custom rug we can make is {formatSize(BIGGEST.lengthCm, BIGGEST.widthCm, "rectangle", unit)}.</p>
           </fieldset>
         </div>
       </div>

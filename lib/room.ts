@@ -31,11 +31,12 @@ export const ROOMS: Record<RoomKind, { label: string; room: Box; furniture: stri
   dining: { label: "Dining room", room: ft(12, 10), furniture: "a table for six" },
 };
 
+/** The biggest rug the tufting frame has room for. */
+export const BIGGEST: Box = { lengthCm: 140, widthCm: 190 };
+
 export const COMMON_SIZES: { length: number; width: number; goodFor: string }[] = [
   { length: 2, width: 3, goodFor: "Beside a bed, or at a door" },
+  { length: 2, width: 6, goodFor: "Along a hallway" },
   { length: 3, width: 5, goodFor: "A small space" },
   { length: 4, width: 6, goodFor: "Under a coffee table" },
-  { length: 5, width: 8, goodFor: "A small living room" },
-  { length: 6, width: 9, goodFor: "Under a bed" },
-  { length: 8, width: 10, goodFor: "A large living or dining room" },
 ];

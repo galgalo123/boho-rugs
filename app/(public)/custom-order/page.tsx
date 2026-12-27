@@ -10,7 +10,7 @@ export const metadata: Metadata = { title: "Custom order", description: "Send a 
 /** Each has a small drawing in the red thread. */
 const bring = [
   ["Your picture", "A photo, a drawing or a screenshot. Send as many as you need, right in the chat.", "M6 10H54V50H6ZM6 42L22 26L34 38L42 30L54 41M41 20a3 3 0 1 0 .1 0"],
-  ["The size", "In feet or centimetres. A rough guess is fine, we’ll check it with you.", "M4 40L40 4L56 20L20 56ZM13 31L19 37M22 22L31 31M31 13L37 19"],
+  ["The size", "Up to 140 × 190 cm, or 4.6 × 6.2 ft. A rough guess is fine, we’ll check it with you.", "M4 40L40 4L56 20L20 56ZM13 31L19 37M22 22L31 31M31 13L37 19"],
   ["Shape and colours", "Rectangle, round, or cut to the shape of the picture itself.", "M6 8H32V30H6ZM41 24a15 15 0 1 1 -.1 0"],
   ["Date and budget", "Only if you have them. They help us tell you what’s possible.", "M7 12H53V54H7ZM7 25H53M20 5V17M40 5V17M21 39L28 46L41 33"],
 ] as const;

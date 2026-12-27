@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { fitRug, longFirst } from "@/lib/room";
+import { BIGGEST, COMMON_SIZES, fitRug, longFirst } from "@/lib/room";
 
 describe("fitting a rug in a room", () => {
   test("a rectangle, centred", () => {
@@ -26,4 +26,13 @@ describe("fitting a rug in a room", () => {
   test("puts the longer side first", () => {
     expect(longFirst({ lengthCm: 150, widthCm: 240 })).toEqual({ lengthCm: 240, widthCm: 150 });
   });
+});
+
+test("every size we suggest is one we can make", () => {
+  const most = longFirst(BIGGEST);
+  for (const { length, width } of COMMON_SIZES) {
+    const rug = longFirst({ lengthCm: length * 30.48, widthCm: width * 30.48 });
+    expect(rug.lengthCm).toBeLessThanOrEqual(most.lengthCm);
+    expect(rug.widthCm).toBeLessThanOrEqual(most.widthCm);
+  }
 });

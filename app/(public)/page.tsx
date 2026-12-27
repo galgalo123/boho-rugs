@@ -154,7 +154,7 @@ export default async function Home() {
         <div className="relative flex flex-col md:grid md:grid-cols-2 md:items-center md:gap-28 md:py-28">
           <div className="relative max-md:order-4">
             <YarnBeside d={under(LEFT)} />
-            <RugInRoom lengthCm={152.4} widthCm={243.84} shape="rectangle" className="relative mx-auto w-full max-w-md bg-paper max-md:w-[calc(100%-1rem)] md:mx-0" />
+            <RugInRoom lengthCm={121.92} widthCm={182.88} shape="rectangle" className="relative mx-auto w-full max-w-md bg-paper max-md:w-[calc(100%-1rem)] md:mx-0" />
           </div>
           <YarnCross from={50} to={RIGHT} className="order-1 h-20" />
           <div className="relative max-md:order-2">
@@ -162,7 +162,7 @@ export default async function Home() {
             <h2 id="size" className="text-5xl md:text-7xl">
               Will it fit?
             </h2>
-            <p className="mt-5 max-w-[42ch] text-lg">This is a 5 × 8 ft rug in a 12 × 12 ft bedroom, drawn to scale. Enter your own room and see how much floor any rug will cover.</p>
+            <p className="mt-5 max-w-[42ch] text-lg">This is a 4 × 6 ft rug in a 12 × 12 ft bedroom, drawn to scale. Enter your own room and see how much floor any rug will cover.</p>
             <Link href="/size-guide" className="btn mt-7 border-2 border-ink bg-paper hover:bg-ink hover:text-paper">
               Try your room size
             </Link>
