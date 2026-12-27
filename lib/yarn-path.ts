@@ -1,6 +1,6 @@
 // Works out where the red thread runs on a page, in pixels, from where the content ended up.
 
-export type Side = "left" | "right" | "edge-left" | "edge-right" | "under" | "bow" | "question" | "bag" | "frame" | "bubble" | "line" | "end";
+export type Side = "left" | "right" | "edge-left" | "edge-right" | "under" | "bow" | "question" | "bag" | "frame" | "bubble" | "heart" | "line" | "end";
 export type Stop = { side: Side; left: number; right: number; top: number; bottom: number; pegs?: number[] };
 /** The page's width, and where its text column starts and stops. */
 export type Frame = { width: number; left: number; right: number; phone: boolean };
@@ -17,7 +17,14 @@ const line = (...corners: Point[]): Point[] =>
   });
 
 // Where a picture has to double back, it goes over its own thread exactly, so it still looks like one line.
-const PICTURES: Record<"bow" | "question" | "bag" | "frame" | "bubble", Point[]> = {
+const PICTURES: Record<"bow" | "question" | "bag" | "frame" | "bubble" | "heart", Point[]> = {
+  heart: [
+    [0.5, 0], [0.5, 0.1], [0.5, 0.16], [0.5, 0.26],
+    [0.42, 0.02], [0.02, 0.02], [0.02, 0.36], [0.02, 0.6], [0.32, 0.74], [0.5, 0.92],
+    [0.68, 0.74], [0.98, 0.6], [0.98, 0.36], [0.98, 0.02], [0.58, 0.02], [0.5, 0.26],
+    [0.42, 0.02], [0.02, 0.02], [0.02, 0.36], [0.02, 0.6], [0.32, 0.74], [0.5, 0.92],
+    [0.5, 0.95], [0.5, 0.97], [0.5, 1],
+  ],
   bag: [
     ...line([0.05, 0.26], [0.67, 0.26]),
     [0.67, -0.02], [0.33, -0.02], [0.33, 0.26],

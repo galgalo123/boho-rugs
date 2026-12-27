@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import { DepositSum } from "@/components/DepositSum";
 import { PageBlocks } from "@/components/PageBlocks";
 import { TextPage } from "@/components/TextPage";
 import { AskEnd, JumpLinks, ThreadHero, ThreadSection } from "@/components/ThreadParts";
@@ -30,6 +29,36 @@ function Reminders({ days }: { days: number[] }) {
   );
 }
 
+const kes = (amount: number) => `KES ${amount.toLocaleString("en-US")}`;
+
+/** The worked example from the policy itself, set out as a sum. */
+function DepositExample({ percent, price, delivery }: { percent: number; price: number; delivery: number }) {
+  const deposit = Math.round((price * percent) / 100);
+  const rows = [
+    ["Price of the rug", price],
+    [`Deposit, ${percent}%, before work starts`, deposit],
+    ["The rest of the price", price - deposit],
+    ["Delivery", delivery],
+  ] as const;
+  return (
+    <div className="rounded-3xl border-2 border-ink bg-paper p-6 md:p-10">
+      <h3 className="text-3xl">An example</h3>
+      <dl className="mt-5 text-lg">
+        {rows.map(([what, amount]) => (
+          <div key={what} className="flex items-baseline justify-between gap-6 border-b border-rule py-3">
+            <dt>{what}</dt>
+            <dd className="whitespace-nowrap font-bold tabular-nums">{kes(amount)}</dd>
+          </div>
+        ))}
+        <div className="flex items-baseline justify-between gap-6 pt-4 font-display text-2xl font-extrabold leading-tight tracking-tight md:text-3xl">
+          <dt>Balance, once you’ve seen it finished</dt>
+          <dd className="whitespace-nowrap tabular-nums">{kes(price - deposit + delivery)}</dd>
+        </div>
+      </dl>
+    </div>
+  );
+}
+
 export default async function Page() {
   const settings = await siteSettings();
   if (isUnfinished(settings.policies)) return <TextPage title="Policies" page="policies" />;
@@ -53,7 +82,7 @@ export default async function Page() {
                   <PageBlocks blocks={part.blocks} />
                 </div>
                 <div className="md:col-span-7">
-                  <DepositSum {...sum} />
+                  <DepositExample {...sum} />
                 </div>
               </div>
             </ThreadSection>

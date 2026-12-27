@@ -1,9 +1,7 @@
 import type { Metadata } from "next";
-import { StainPicker } from "@/components/StainPicker";
 import { TextPage } from "@/components/TextPage";
 import { AskEnd, JumpLinks, ThreadHero, ThreadSection } from "@/components/ThreadParts";
 import { TickSteps } from "@/components/TickSteps";
-import { TuftedRug } from "@/components/TuftedRug";
 import { YarnTrail } from "@/components/YarnTrail";
 import { isUnfinished, labelled, sections, type Section } from "@/lib/content";
 import { siteSettings } from "@/lib/public";
@@ -35,14 +33,7 @@ export default async function Page() {
       <ThreadHero
         title="Rug care"
         intro={intro}
-        picture={
-          <figure>
-            <div data-thread="under" className="mx-auto max-w-[27rem]">
-              <TuftedRug design="flower" label="A small tufted rug with a flower on it" className="cursor-grab" />
-            </div>
-            <figcaption className="mx-auto mt-3 w-fit bg-paper px-3 text-center font-semibold">Stroke the yarn. It stays put.</figcaption>
-          </figure>
-        }
+        picture={<div data-thread="heart" aria-hidden className="mx-auto aspect-square w-64 md:w-full md:max-w-80" />}
       />
       <JumpLinks label="Jump to" sections={parts} />
 
@@ -53,7 +44,14 @@ export default async function Page() {
         if (marks) {
           return (
             <ThreadSection key={part.id} section={part} thread={`edge-${side}`} half={false}>
-              <StainPicker marks={marks} />
+              <dl className="mt-8 grid gap-4 md:grid-cols-2 md:gap-6">
+                {marks.map(([mark, advice]) => (
+                  <div key={mark} className="rounded-2xl border-2 border-ink bg-paper p-6">
+                    <dt className="font-display text-3xl font-extrabold leading-none tracking-tight">{mark}</dt>
+                    <dd className="mt-3 max-w-[46ch] text-lg wrap-anywhere">{advice}</dd>
+                  </div>
+                ))}
+              </dl>
             </ThreadSection>
           );
         }

@@ -140,15 +140,10 @@ test("information pages show the owner's text, and nothing unfinished", async ({
   await expect(page.getByRole("status")).toContainText("Saved");
 });
 
-test("a mark can be dabbed off the practice rug, and spill steps can be ticked", async ({ page }) => {
+test("the care page shows what to do about every mark, and spill steps can be ticked", async ({ page }) => {
   await page.goto("/care");
-  await page.getByText("Tea or coffee", { exact: true }).click();
-  await expect(page.getByText("add a teaspoon of white vinegar")).toBeVisible();
-  const dab = page.getByRole("button", { name: "Dab it for me" });
-  await expect(async () => {
-    await dab.click({ timeout: 500 });
-    await expect(page.getByText("All clean.")).toBeVisible({ timeout: 50 });
-  }).toPass();
+  for (const words of ["scrape it off gently with a spoon", "sprinkle on baking soda", "add a teaspoon of white vinegar", "use a cleaner made for pet stains"]) await expect(page.getByText(words, { exact: false })).toBeVisible();
+  await expect(page.getByRole("main").locator("canvas")).toHaveCount(0);
   const steps = page.getByRole("region", { name: "When something spills" }).getByRole("checkbox");
   await steps.first().check({ force: true });
   await expect(page.getByText("1 of 5 done")).toBeVisible();
@@ -175,13 +170,11 @@ test("a sketched rug fills in the WhatsApp message", async ({ page }) => {
   expect(text).toContain("Colours: Blue, White, Red, Green");
 });
 
-test("the deposit sum follows the price", async ({ page }) => {
+test("the policies set out the deposit example", async ({ page }) => {
   await page.goto("/policies");
-  const price = page.getByRole("slider", { name: "If your rug costs" });
-  await expect(page.getByRole("main")).toContainText("KES 6,500");
-  await price.fill("20000");
-  await expect(page.getByText("KES 10,000", { exact: true })).toBeVisible();
-  await expect(page.getByText("KES 10,500", { exact: true })).toBeVisible();
+  const part = page.getByRole("region", { name: "Paying the balance" });
+  for (const amount of ["KES 12,000", "KES 500", "KES 6,500"]) await expect(part.getByRole("definition").filter({ hasText: amount })).toHaveCount(1);
+  await expect(part.getByRole("slider")).toHaveCount(0);
 });
 
 test("opening a question closes the last one", async ({ page }) => {
@@ -207,8 +200,6 @@ for (const path of ["/care", "/policies", "/faq", "/shop", "/gallery", "/custom-
         const words: { r: DOMRect; text: string }[] = [];
         while (walk.nextNode()) {
           const range = document.createRange();
-          // The caption under the rug has its own white label for the thread to go behind.
-          if (walk.currentNode.parentElement!.closest("figcaption")) continue;
           // Closed answers are not on the page to be covered.
           if (!walk.currentNode.parentElement!.checkVisibility()) continue;
           range.selectNodeContents(walk.currentNode);
