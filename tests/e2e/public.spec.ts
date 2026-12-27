@@ -113,15 +113,15 @@ test("a custom order opens WhatsApp with the questions we need answered", async 
 
 test("information pages show the owner's text, and nothing unfinished", async ({ page }) => {
   await page.goto("/faq");
-  await expect(page.getByText("still being written")).toBeVisible();
+  await expect(page.getByRole("main")).toContainText("around a week");
+  await expect(page.getByRole("main")).toContainText("anywhere in Kenya");
 
   await signIn(page);
   await page.goto("/admin/settings");
+  const [care, faq] = [await page.getByLabel("Rug care").inputValue(), await page.getByLabel("Questions and answers").inputValue()];
   await page.getByLabel("Rug care").fill("# Every week\n\nVacuum it.\n\n- Blot spills\n- <b>Never</b> bleach");
-  await page.getByLabel("Questions and answers").fill("");
-  await page.getByRole("button", { name: "Use our draft for Questions and answers" }).click();
-  await expect(page.getByLabel("Questions and answers")).toHaveValue(/How long does it take/);
-  await expect(page.getByText("Questions and answers isn’t on the site yet")).toBeVisible();
+  await page.getByLabel("Questions and answers").fill("# Can I visit?\nYes, message first.\n\n# Where are you?\n[Your area]");
+  await expect(page.getByText("Questions with [brackets] in the answer aren’t on the site yet")).toBeVisible();
   await page.getByRole("button", { name: "Save settings" }).click();
   await expect(page.getByRole("status")).toContainText("Saved");
 
@@ -129,9 +129,103 @@ test("information pages show the owner's text, and nothing unfinished", async ({
   await expect(page.getByRole("heading", { name: "Every week" })).toBeVisible();
   await expect(page.getByRole("main").getByRole("listitem").nth(1)).toHaveText("<b>Never</b> bleach");
   await page.goto("/faq");
-  await expect(page.getByText("still being written")).toBeVisible();
+  await expect(page.getByText("Yes, message first.")).toBeVisible();
+  expect((await message(page, "Where are you?")).text).toContain("Where are you?");
   await expect(page.getByRole("main")).not.toContainText("[");
+
+  await page.goto("/admin/settings");
+  await page.getByLabel("Rug care").fill(care);
+  await page.getByLabel("Questions and answers").fill(faq);
+  await page.getByRole("button", { name: "Save settings" }).click();
+  await expect(page.getByRole("status")).toContainText("Saved");
 });
+
+test("a mark can be dabbed off the practice rug, and spill steps can be ticked", async ({ page }) => {
+  await page.goto("/care");
+  await page.getByText("Tea or coffee", { exact: true }).click();
+  await expect(page.getByText("add a teaspoon of white vinegar")).toBeVisible();
+  const dab = page.getByRole("button", { name: "Dab it for me" });
+  await expect(async () => {
+    await dab.click({ timeout: 500 });
+    await expect(page.getByText("All clean.")).toBeVisible({ timeout: 50 });
+  }).toPass();
+  const steps = page.getByRole("region", { name: "When something spills" }).getByRole("checkbox");
+  await steps.first().check({ force: true });
+  await expect(page.getByText("1 of 5 done")).toBeVisible();
+});
+
+test("the shop can show one shape at a time", async ({ page }) => {
+  await page.goto("/shop");
+  await page.getByRole("button", { name: "Runner" }).click();
+  await expect(page.getByRole("main").getByRole("article")).toHaveCount(1);
+  await expect(card(page, "Slow River")).toBeVisible();
+  await page.getByRole("button", { name: "All" }).click();
+  await expect(card(page, "Melted Checker")).toBeVisible();
+});
+
+test("a sketched rug fills in the WhatsApp message", async ({ page }) => {
+  await page.goto("/custom-order");
+  await page.getByRole("button", { name: "Round" }).click();
+  await page.getByRole("button", { name: "4 ft round" }).click();
+  await page.getByRole("button", { name: "Black" }).click();
+  await page.getByRole("button", { name: "Green" }).click();
+  const { text } = await message(page, "Send this sketch");
+  expect(text).toContain("Size (ft or cm): 4 ft round");
+  expect(text).toContain("Shape: Round");
+  expect(text).toContain("Colours: Blue, White, Red, Green");
+});
+
+test("the deposit sum follows the price", async ({ page }) => {
+  await page.goto("/policies");
+  const price = page.getByRole("slider", { name: "If your rug costs" });
+  await expect(page.getByRole("main")).toContainText("KES 6,500");
+  await price.fill("20000");
+  await expect(page.getByText("KES 10,000", { exact: true })).toBeVisible();
+  await expect(page.getByText("KES 10,500", { exact: true })).toBeVisible();
+});
+
+test("opening a question closes the last one", async ({ page }) => {
+  await page.goto("/faq");
+  await expect(page.getByText("Send it on WhatsApp with the size")).toBeVisible();
+  await page.getByRole("heading", { name: "Do you deliver?" }).click();
+  await expect(page.getByText("An independent courier")).toBeVisible();
+  await expect(page.getByText("Send it on WhatsApp with the size")).toBeHidden();
+});
+
+for (const path of ["/care", "/policies", "/faq", "/shop", "/gallery", "/custom-order"]) {
+  test(`the thread unrolls to the end of ${path}, clear of the words`, async ({ page }) => {
+    for (const width of [320, 375, 430, 768, 1024, 1280, 1920]) {
+      await page.setViewportSize({ width, height: 812 });
+      await page.goto(path);
+      await noSidewaysScroll(page);
+      await page.evaluate(() => scrollTo({ top: document.body.scrollHeight, behavior: "instant" }));
+      const trail = page.locator("[data-trail]");
+      await expect.poll(() => trail.evaluate((el: SVGPathElement) => parseFloat(el.style.strokeDasharray) / el.getTotalLength())).toBeGreaterThan(0.99);
+      const covered = await trail.evaluate((el: SVGPathElement) => {
+        const box = el.ownerSVGElement!.getBoundingClientRect();
+        const walk = document.createTreeWalker(document.querySelector("main")!, NodeFilter.SHOW_TEXT);
+        const words: { r: DOMRect; text: string }[] = [];
+        while (walk.nextNode()) {
+          const range = document.createRange();
+          // The caption under the rug has its own white label for the thread to go behind.
+          if (walk.currentNode.parentElement!.closest("figcaption")) continue;
+          // Closed answers are not on the page to be covered.
+          if (!walk.currentNode.parentElement!.checkVisibility()) continue;
+          range.selectNodeContents(walk.currentNode);
+          for (const r of range.getClientRects()) if (r.width > 2) words.push({ r, text: walk.currentNode.textContent! });
+        }
+        const hit = new Set<string>();
+        for (let l = 0; l < el.getTotalLength(); l += 5) {
+          const p = el.getPointAtLength(l);
+          const [x, y] = [p.x + box.left, p.y + box.top];
+          for (const { r, text } of words) if (x > r.left && x < r.right && y > r.top + 4 && y < r.bottom - 4) hit.add(text);
+        }
+        return [...hit];
+      });
+      expect(covered, `${path} at ${width}`).toEqual([]);
+    }
+  });
+}
 
 test("every page has its own title and a sharing picture, and search engines are kept out of the admin", async ({ page, request }) => {
   const titles = new Set<string>();

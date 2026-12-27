@@ -167,8 +167,21 @@ describe("photos", () => {
 });
 
 describe("settings", () => {
-  test("start with the business WhatsApp number, our finished page texts, and nothing for a page with gaps", async () => {
-    expect(await getSettings()).toEqual({ whatsappNumber: "+254 110 671 507", about: DRAFTS.about, care: DRAFTS.care, faq: "", policies: DRAFTS.policies });
+  test("start with the business WhatsApp number, and our own page texts", async () => {
+    expect(await getSettings()).toEqual({ whatsappNumber: "+254 110 671 507", about: DRAFTS.about, care: DRAFTS.care, faq: DRAFTS.faq, policies: DRAFTS.policies });
+  });
+
+  test("saving our draft unchanged does not freeze it", async () => {
+    await saveSettings(await getSettings());
+    const db = await getDb();
+    const [row] = await db.select().from(settings);
+    expect([row.about, row.care, row.faq, row.policies]).toEqual(["", "", "", ""]);
+    // What Settings stored before, typed by a browser with its own line endings.
+    const before = DRAFTS.care.replace("Your rug is acrylic yarn, tufted by hand through monk’s cloth, glued", "Your rug is tufted by hand with acrylic yarn, glued").replace("The glue and the cloth are the parts to protect", "The glue is the part to protect").replace("turn it over. The cloth inside the rug stays damp longer than the yarn, so wait until the back is dry all the way through before you put it down again.", "turn it over so the back dries fully too.").replace("- Use hot water. It can shrink the cloth your rug is tufted on.\n", "");
+    await saveSettings({ ...(await getSettings()), care: before.replace(/\n/g, "\r\n") });
+    expect((await getSettings()).care).toBe(DRAFTS.care);
+    await saveSettings({ ...(await getSettings()), care: `${before} Mine.` });
+    expect((await getSettings()).care).toBe(`${before} Mine.`);
   });
 
   test("keep the last saved version", async () => {

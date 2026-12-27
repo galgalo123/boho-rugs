@@ -1,6 +1,6 @@
 import { test } from "@playwright/test";
 
-const PAGES = { home: "/", shop: "/shop", rug: "/rugs/big-grin", gallery: "/gallery", custom: "/custom-order", missing: "/nope", guide: "/size-guide" };
+const PAGES = { home: "/", shop: "/shop", rug: "/rugs/big-grin", gallery: "/gallery", custom: "/custom-order", missing: "/nope", guide: "/size-guide", care: "/care", policies: "/policies", questions: "/faq" };
 
 // Takes pictures of the pages for a person to look at. Run with SHOTS=1.
 for (const [size, viewport] of Object.entries({ phone: { width: 375, height: 812 }, laptop: { width: 1280, height: 800 } })) {

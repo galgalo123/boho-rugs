@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { blocks, DRAFTS, isUnfinished } from "@/lib/content";
+import { blocks, depositExample, DRAFTS, isUnfinished, labelled, plain, questions, reminderDays, sections } from "@/lib/content";
 import { homeRugs } from "@/lib/home";
 import type { Rug } from "@/lib/rugs";
 
@@ -20,9 +20,32 @@ describe("page text", () => {
     expect(isUnfinished("  ")).toBe(true);
   });
 
-  test("drafts that need facts from the owner cannot go live as they are", () => {
-    expect(isUnfinished(DRAFTS.faq)).toBe(true);
-    for (const page of ["about", "care", "policies"] as const) expect(isUnfinished(DRAFTS[page])).toBe(false);
+  test("our own drafts are ready to show", () => {
+    for (const page of ["about", "care", "faq", "policies"] as const) expect(isUnfinished(DRAFTS[page])).toBe(false);
+  });
+
+  test("splits into parts with their own links", () => {
+    const { intro, sections: parts } = sections("Hello.\n# Don’t rub\nOne.\n# Don’t rub\n- two");
+    expect(intro).toEqual([{ kind: "paragraph", text: "Hello." }]);
+    expect(parts.map((p) => p.id)).toEqual(["dont-rub", "dont-rub-2"]);
+    expect(parts[1].blocks).toEqual([{ kind: "list", items: ["two"] }]);
+  });
+
+  test("a question with a gap in its answer is kept apart", () => {
+    const { answered, open } = questions("# Ready?\nYes.\n# How long?\nAbout [how many] days.\n# [Another]\nHm.\n# Empty?");
+    expect(answered.map((q) => q.title)).toEqual(["Ready?"]);
+    expect(open.map((q) => q.title)).toEqual(["How long?", "Empty?"]);
+  });
+
+  test("the interactive parts follow the words, and step aside when the words change", () => {
+    const marks = sections(DRAFTS.care).sections.flatMap((s) => labelled(s.blocks) ?? []);
+    expect(marks.map(([name]) => name)).toEqual(["Mud", "Oil or grease", "Tea or coffee", "Pet accidents"]);
+    expect(labelled(blocks("- Mud: scrape it\n- just blot"))).toBeNull();
+    expect(depositExample(DRAFTS.policies)).toEqual({ percent: 50, price: 12000, delivery: 500 });
+    expect(depositExample("You pay a deposit.")).toBeNull();
+    const waits = sections(DRAFTS.policies).sections.map((s) => reminderDays(plain(s.blocks))).filter(Boolean);
+    expect(waits).toEqual([[3, 7, 14]]);
+    expect(reminderDays("We remind you after 3 days.")).toBeNull();
   });
 });
 

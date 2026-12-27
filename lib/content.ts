@@ -24,6 +24,55 @@ export function blocks(text: string): Block[] {
 /** Empty, or still has a [gap] only the owner can fill. Customers never see unfinished text. */
 export const isUnfinished = (text: string) => !text.trim() || /\[[^\]]*\]/.test(text);
 
+export type Section = { id: string; title: string; blocks: Block[] };
+
+const slug = (title: string) => title.toLowerCase().replace(/[’']/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+
+/** Splits a page at its headings. `intro` is whatever comes before the first one. */
+export function sections(text: string): { intro: Block[]; sections: Section[] } {
+  const intro: Block[] = [];
+  const found: Section[] = [];
+  for (const block of blocks(text)) {
+    if (block.kind === "heading") {
+      const id = slug(block.text) || "part";
+      found.push({ id: found.some((s) => s.id === id) ? `${id}-${found.length + 1}` : id, title: block.text, blocks: [] });
+    } else (found.at(-1)?.blocks ?? intro).push(block);
+  }
+  return { intro, sections: found };
+}
+
+export const plain = (list: Block[]) => list.map((b) => (b.kind === "list" ? b.items.join("\n") : b.text)).join("\n");
+
+/** Questions with an answer, and those whose answer still has a [gap] only the owner can fill. */
+export function questions(text: string): { answered: Section[]; open: Section[] } {
+  const asked = sections(text).sections.filter((s) => !/\[/.test(s.title));
+  const ready = (s: Section) => !isUnfinished(plain(s.blocks));
+  return { answered: asked.filter(ready), open: asked.filter((s) => !ready(s)) };
+}
+
+/** A list where every line is "Mud: what to do" becomes pairs. Anything else is left alone. */
+export function labelled(list: Block[]): [string, string][] | null {
+  const [only] = list;
+  if (list.length !== 1 || only.kind !== "list" || only.items.length < 2) return null;
+  const pairs = only.items.map((item) => /^([^:]{2,30}): (.+)$/.exec(item));
+  return pairs.every((m) => m !== null) ? pairs.map((m) => [m[1], m[2][0].toUpperCase() + m[2].slice(1)]) : null;
+}
+
+const number = (digits: string) => Number(digits.replace(/,/g, ""));
+
+/** The worked example in the policies, so the sum on the page always follows the owner's own words. */
+export function depositExample(text: string): { percent: number; price: number; delivery: number } | null {
+  const percent = /(\d+)% of the rug/.exec(text);
+  const example = /KES ([\d,]+) rug with KES ([\d,]+) delivery/.exec(text);
+  return percent && example ? { percent: Number(percent[1]), price: number(example[1]), delivery: number(example[2]) } : null;
+}
+
+/** Days for two reminders and then a cancellation, when the text says exactly that. */
+export function reminderDays(text: string): number[] | null {
+  const days = [...text.matchAll(/after (\d+) days/g)].map((m) => Number(m[1]));
+  return days.length === 3 && days[0] < days[1] && days[1] < days[2] && /remind/i.test(text) && /cancel/i.test(text) ? days : null;
+}
+
 export type PageText = "about" | "care" | "faq" | "policies";
 
 export const DRAFTS: Record<PageText, string> = {
@@ -55,7 +104,7 @@ A freshly tufted rug is shaggy and uneven. We shave the top level, then carve al
 
 # 7. Final check and delivery
 Stray strands are trimmed, loose fluff is vacuumed out and the whole rug is checked. For a custom rug, you see photos or video of it finished before you pay the balance. Then it’s on its way to you, ready to roll out.`,
-  care: `Your rug is tufted by hand with acrylic yarn, glued at the back and finished with a non-slip backing fabric. Acrylic is easy to look after. The glue is the part to protect, so keep the back dry and keep heat away.
+  care: `Your rug is acrylic yarn, tufted by hand through monk’s cloth, glued at the back and finished with a non-slip backing fabric. Acrylic is easy to look after. The glue and the cloth are the parts to protect, so keep the back dry and keep heat away.
 
 # Every week
 - Vacuum with suction only. Turn off the spinning brush, because it can pull the yarn out.
@@ -76,11 +125,12 @@ Stray strands are trimmed, loose fluff is vacuumed out and the whole rug is chec
 - Pet accidents: blot straight away and use a cleaner made for pet stains. Heat sets the stain and the smell.
 
 # If the rug gets soaked
-Lay it flat on dry towels and press the water out from both sides. Don’t wring it or hang it up wet, because the weight can stretch it. Dry it flat in the shade with a fan or open windows, then turn it over so the back dries fully too.
+Lay it flat on dry towels and press the water out from both sides. Don’t wring it or hang it up wet, because the weight can stretch it. Dry it flat in the shade with a fan or open windows, then turn it over. The cloth inside the rug stays damp longer than the yarn, so wait until the back is dry all the way through before you put it down again.
 
 # Please don’t
 - Put it in a washing machine or tumble dryer.
 - Soak it, hose it down or steam clean it.
+- Use hot water. It can shrink the cloth your rug is tufted on.
 - Use bleach or strong stain removers.
 - Use an iron or hair dryer on it. Heat can damage acrylic yarn and loosen the glue.
 - Pull a loose strand. Snip it level with scissors.
@@ -95,22 +145,25 @@ Lay it flat on dry towels and press the water out from both sides. Don’t wring
 # Using a carpet cleaner
 Tell them first that this is a glue-backed, hand-tufted acrylic rug. Ask for a low-moisture clean, with no soaking and no steam. If you’re not sure about a stain, send us a photo before you try anything.`,
   faq: `# Can you make a rug from my picture?
-Yes. Send it on WhatsApp with the size you want and we'll tell you if it works as a rug.
+Yes. Send it on WhatsApp with the size you want and we’ll tell you if it works as a rug.
 
 # How much does a custom rug cost?
-Every design is different, so we price each one ourselves. Send your idea and we'll reply with a price.
+Every design is different, so we price each one ourselves. Send your idea and we’ll reply with a price.
 
 # How long does it take?
-Usually [how many days or weeks]. We give you a finish date with your price.
+Usually around a week. It depends on the design, and on the other rugs on the frame with yours. They share one cloth, 1.5 × 2 m, and none of them can be cut out until all of them are finished. We give you a finish date with your price.
 
 # Do I pay everything at once?
 For a custom rug you pay a 50% deposit before we start. You see the finished rug, then pay the balance before we send it.
 
 # Do you deliver?
-[Where you deliver, what it costs, and whether people can collect.]
+Yes, anywhere in Kenya. An independent courier brings the rug to you, so the fee depends on where you are. We agree it with you before you pay the balance. We don’t deliver outside Kenya yet, but we’re working on it.
+
+# Can I collect my rug?
+Not yet. For now, every rug is delivered straight to you. We’re working on a pickup option.
 
 # Can you make a second one the same?
-Each rug is one of one, but we're happy to make something like it.`,
+Each rug is one of one, but we’re happy to make something like it.`,
   policies: `# Custom rugs: price and deposit
 - Every design is different, so we price each rug ourselves. A price we give you holds for 7 days.
 - You pay a deposit of 50% of the rug’s price to confirm your order. Work starts only once it’s paid.

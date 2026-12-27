@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { getDb } from "@/db/client";
 import { settings } from "@/db/schema";
 import { DRAFTS, isUnfinished, type PageText } from "./content";
@@ -7,8 +8,20 @@ export type Settings = { whatsappNumber: string; about: string; care: string; fa
 
 const pick = (s: Settings): Settings => ({ whatsappNumber: s.whatsappNumber, about: s.about, care: s.care, faq: s.faq, policies: s.policies });
 
-/** Our own text stands in for a page the owner hasn’t written, unless it still has gaps only they can fill. */
-const orOurs = (page: PageText, text: string) => (text.trim() || isUnfinished(DRAFTS[page]) ? text : DRAFTS[page]);
+// Fingerprints of our earlier drafts. Saving Settings used to store a copy of them, which then hid every improvement.
+const OLD_DRAFTS = [
+  "bb7b3693d1d5a9d6519b360ef66388b5eaa50afe8f58f1e7077badbc9ea41637", // about
+  "f8e24b6b022f5d47fd7a5d8eb397432770ab14beee6549e1066f63f65e7f5ee0", // care
+  "ecdc87acfd52e0cf392dc7463ef58e8d7da3bb8c592538202169e4da9b1d4777", // questions
+];
+const tidy = (text: string) => text.replace(/\r\n/g, "\n").trim();
+const isOldDraft = (text: string) => OLD_DRAFTS.includes(createHash("sha256").update(tidy(text)).digest("hex"));
+
+/** Our own text stands in for a page the owner hasn’t written or changed, unless it still has gaps only they can fill. */
+const orOurs = (page: PageText, text: string) => ((text.trim() && !isOldDraft(text)) || isUnfinished(DRAFTS[page]) ? text : DRAFTS[page]);
+
+/** An unchanged draft is stored as nothing, so the page keeps up when we improve the draft. */
+const ownWords = (page: PageText, text: string) => (tidy(text) === tidy(DRAFTS[page]) ? "" : text);
 
 export async function getSettings(): Promise<Settings> {
   const db = await getDb();
@@ -19,5 +32,6 @@ export async function getSettings(): Promise<Settings> {
 
 export async function saveSettings(s: Settings): Promise<void> {
   const db = await getDb();
-  await db.insert(settings).values({ id: 1, ...pick(s) }).onConflictDoUpdate({ target: settings.id, set: pick(s) });
+  const words = { ...pick(s), about: ownWords("about", s.about), care: ownWords("care", s.care), faq: ownWords("faq", s.faq), policies: ownWords("policies", s.policies) };
+  await db.insert(settings).values({ id: 1, ...words }).onConflictDoUpdate({ target: settings.id, set: words });
 }

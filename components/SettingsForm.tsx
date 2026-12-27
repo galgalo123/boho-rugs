@@ -22,7 +22,11 @@ function PageTextField({ name, label, hint, saved }: { name: PageText; label: st
       <Field name={name} label={label} hint={hint}>
         {(box) => <textarea {...box} value={text} onChange={(e) => setText(e.target.value)} rows={text ? 12 : 4} className="field" />}
       </Field>
-      {gaps && <p className="mt-2 border-l-4 border-yarn pl-3 font-semibold">{label} isn’t on the site yet. Fill in or remove the parts in [brackets] first.</p>}
+      {gaps && (
+        <p className="mt-2 border-l-4 border-yarn pl-3 font-semibold">
+          {name === "faq" ? "Questions with [brackets] in the answer aren’t on the site yet. Fill in or remove those parts first." : `${label} isn’t on the site yet. Fill in or remove the parts in [brackets] first.`}
+        </p>
+      )}
       {!text.trim() && (
         <button type="button" onClick={() => setText(DRAFTS[name])} className="min-h-11 cursor-pointer font-bold text-blue underline underline-offset-4">
           Use our draft<span className="sr-only"> for {label}</span>
