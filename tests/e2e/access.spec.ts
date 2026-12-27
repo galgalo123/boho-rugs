@@ -2,8 +2,8 @@ import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 import { noSidewaysScroll, signIn } from "./helpers";
 
-const PUBLIC = ["/", "/shop", "/rugs/big-grin", "/rugs/puddle", "/gallery", "/custom-order", "/size-guide", "/about", "/care", "/faq", "/policies", "/nope", "/admin/login"];
-const ADMIN = ["/admin", "/admin/rugs/new", "/admin/settings"];
+const PUBLIC = ["/", "/shop", "/rugs/big-grin", "/rugs/puddle", "/rugs/big-grin/buy", "/gallery", "/custom-order", "/size-guide", "/about", "/care", "/faq", "/policies", "/nope", "/admin/login"];
+const ADMIN = ["/admin", "/admin/rugs/new", "/admin/orders", "/admin/orders/new", "/admin/settings"];
 
 // Contrast, image descriptions, labels and headings, by the same rules accessibility checkers use.
 test("every page can be used by everyone, and fits small phones", async ({ page }) => {
@@ -29,7 +29,7 @@ test("every page can be used by everyone, and fits small phones", async ({ page 
 
 test("everything on a page can be reached and seen with the keyboard", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
-  for (const path of ["/", "/shop", "/rugs/big-grin", "/size-guide", "/custom-order"]) {
+  for (const path of ["/", "/shop", "/rugs/big-grin", "/size-guide", "/custom-order", "/rugs/big-grin/buy"]) {
     await page.goto(path);
     const reached = new Set<string>();
     let hidden = "";

@@ -1,7 +1,9 @@
 import { headers } from "next/headers";
 import { connection } from "next/server";
 import { cache } from "react";
-import { getBySlug, listGallery, listShop } from "./rugs";
+import { mpesa } from "./mpesa";
+import { getOrderByToken, heldRugs } from "./orders";
+import { getBySlug, listGallery, listShop, type Rug } from "./rugs";
 import { getSettings } from "./settings";
 
 // What public pages read. Each waits for a real visit, so a sold rug never shows from an old copy,
@@ -12,14 +14,23 @@ const onVisit = <Args extends unknown[], Result>(read: (...args: Args) => Promis
     return read(...args);
   });
 
-export const shopRugs = onVisit(listShop);
+/** Rugs someone is paying for at this moment. */
+export const rugHolds = onVisit(() => heldRugs());
+/** A rug someone is paying for shows as reserved, until they finish or their time runs out. */
+const withHold = async (rug: Rug): Promise<Rug> => (rug.status === "for_sale" && (await rugHolds()).has(rug.id) ? { ...rug, status: "reserved" } : rug);
+
+export const shopRugs = onVisit(async () => Promise.all((await listShop()).map(withHold)));
 export const galleryRugs = onVisit(listGallery);
 export const siteSettings = onVisit(getSettings);
 /** Nothing for hidden rugs. */
 export const publicRug = onVisit(async (slug: string) => {
   const rug = await getBySlug(slug);
-  return rug?.status === "hidden" ? null : rug;
+  return !rug || rug.status === "hidden" ? null : withHold(rug);
 });
+export const customerOrder = onVisit(getOrderByToken);
+
+/** Whether this site can take payments itself. Without it, customers order on WhatsApp. */
+export const canPayHere = () => mpesa() !== null;
 
 /** Sample photos mean the site still shows made-up rugs. */
 export const hasSamples = onVisit(async () => {

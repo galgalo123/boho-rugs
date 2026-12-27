@@ -1,4 +1,5 @@
 import type { NextConfig } from "next";
+import { PHASE_DEVELOPMENT_SERVER } from "next/constants";
 
 const supabaseUrl = process.env.SUPABASE_URL;
 
@@ -21,4 +22,9 @@ const nextConfig: NextConfig = {
   },
 };
 
-export default nextConfig;
+export default function config(phase: string): NextConfig {
+  if (phase !== PHASE_DEVELOPMENT_SERVER) return nextConfig;
+  // Opening a rug normally starts a new Node process, which Windows can refuse once the window that
+  // started the preview has closed. A thread inside the running preview avoids that.
+  return { ...nextConfig, experimental: { workerThreads: true } };
+}

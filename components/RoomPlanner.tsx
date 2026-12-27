@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { convertTyped, SHAPE_LABELS } from "@/lib/forms";
-import { COMMON_SIZES, fitRug, longFirst, ROOMS, type Box, type RoomKind } from "@/lib/room";
+import { BIGGEST, COMMON_SIZES, fitRug, longFirst, ROOMS, type Box, type RoomKind } from "@/lib/room";
 import { formatSize, parseLength, type Shape, type Unit } from "@/lib/size";
 import { Field } from "./FormParts";
 import { RoomView } from "./RoomView";
@@ -69,7 +69,7 @@ export function RoomPlanner({ start }: { start: Box & { shape: Shape } }) {
   return (
     <>
       <div className="mt-8 grid gap-8 md:mt-12 md:grid-cols-12 md:gap-12">
-        <div className="z-10 -mx-5 border-b-2 border-ink bg-paper px-5 pb-3 pt-2 max-md:[@media(min-height:640px)]:sticky max-md:top-0 md:col-span-7 md:mx-0 md:border-0 md:p-0">
+        <div data-room className="z-10 -mx-5 border-b-2 border-ink bg-paper px-5 pb-3 pt-2 max-md:[@media(min-height:640px)]:sticky max-md:top-(--bar) max-md:transition-[top] motion-reduce:transition-none md:col-span-7 md:mx-0 md:border-0 md:p-0">
           <RoomView kind={kind} room={room} rug={rug} shape={shape} unit={unit} className="mx-auto max-h-[27dvh] w-full md:max-h-[34rem]" />
           <p role="status" className="mt-2 leading-snug md:mt-5 md:text-lg">
             {fit.fits ? (
@@ -142,6 +142,7 @@ export function RoomPlanner({ start }: { start: Box & { shape: Shape } }) {
               {box("rugLength", shape === "round" ? "Rug, across" : "Rug length")}
               {shape !== "round" && box("rugWidth", "Rug width")}
             </div>
+            <p className="mt-3 text-soft">The biggest custom rug we can make is {formatSize(BIGGEST.lengthCm, BIGGEST.widthCm, "rectangle", unit)}.</p>
           </fieldset>
         </div>
       </div>

@@ -4,5 +4,5 @@ import { siteUrl } from "@/lib/public";
 
 export default async function robots(): Promise<MetadataRoute.Robots> {
   await connection();
-  return { rules: { userAgent: "*", allow: "/", disallow: ["/admin", "/api"] }, sitemap: `${await siteUrl()}/sitemap.xml` };
+  return { rules: { userAgent: "*", allow: "/", disallow: ["/admin", "/api", "/order/"] }, sitemap: `${await siteUrl()}/sitemap.xml` };
 }

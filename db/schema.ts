@@ -3,6 +3,11 @@ import { boolean, check, doublePrecision, index, integer, pgTable, text, timesta
 
 export const SHAPES = ["rectangle", "round", "runner", "irregular"] as const;
 export const STATUSES = ["for_sale", "reserved", "past_work", "hidden"] as const;
+export const ORDER_KINDS = ["shop", "custom"] as const;
+/** "waiting" is for the first payment: the full price of a shop rug, or the deposit of a custom one. */
+export const STAGES = ["waiting", "paid", "packed", "sent", "delivered", "cancelled"] as const;
+export const PAYMENT_KINDS = ["full", "deposit", "balance", "delivery"] as const;
+export const PAYMENT_STATES = ["waiting", "paid", "failed"] as const;
 
 // Row-level security is on for every table with no policies, so Supabase's public API can read nothing.
 // The site connects as the database owner, which is not affected.
@@ -76,4 +81,67 @@ export const loginAttempts = pgTable(
     at: timestamp({ withTimezone: true }).notNull(),
   },
   (t) => [index("login_attempts_address_at").on(t.address, t.at)],
+).enableRLS();
+
+export const orders = pgTable(
+  "orders",
+  {
+    id: uuid().primaryKey().defaultRandom(),
+    /** What people call the order, as in BR-1001. */
+    number: integer().notNull().generatedAlwaysAsIdentity({ startWith: 1001 }),
+    /** The secret part of the customer's private link. */
+    token: text().notNull().unique(),
+    kind: text({ enum: ORDER_KINDS }).notNull(),
+    stage: text({ enum: STAGES }).notNull().default("waiting"),
+    /** Only for a rug from the shop. The title keeps its name if the rug is deleted later. */
+    rugId: uuid("rug_id").references(() => rugs.id, { onDelete: "set null" }),
+    title: text().notNull(),
+    customerName: text("customer_name").notNull(),
+    customerPhone: text("customer_phone").notNull(),
+    area: text().notNull(),
+    priceKes: integer("price_kes").notNull(),
+    /** Nothing for a rug from the shop, which is paid for in full. */
+    depositKes: integer("deposit_kes"),
+    /** Empty until the owner has agreed it with the customer. */
+    deliveryKes: integer("delivery_kes"),
+    /** Nobody else can buy the rug before this time. */
+    heldUntil: timestamp("held_until", { withTimezone: true }),
+    /** Where the checkout came from, to stop one visitor holding every rug. */
+    address: text(),
+    /** Something about the money that only the owner can put right. */
+    problem: text(),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [
+    index("orders_rug").on(t.rugId),
+    check("orders_kind_known", sql`${t.kind} in ('shop', 'custom')`),
+    check("orders_stage_known", sql`${t.stage} in ('waiting', 'paid', 'packed', 'sent', 'delivered', 'cancelled')`),
+    check("orders_money", sql`${t.priceKes} > 0 and ${t.deliveryKes} >= 0 and ${t.depositKes} > 0 and ${t.depositKes} <= ${t.priceKes}`),
+  ],
+).enableRLS();
+
+export const payments = pgTable(
+  "payments",
+  {
+    id: uuid().primaryKey().defaultRandom(),
+    orderId: uuid("order_id")
+      .notNull()
+      .references(() => orders.id, { onDelete: "cascade" }),
+    kind: text({ enum: PAYMENT_KINDS }).notNull(),
+    amountKes: integer("amount_kes").notNull(),
+    phone: text().notNull(),
+    state: text({ enum: PAYMENT_STATES }).notNull().default("waiting"),
+    /** Who carried the money, and what they call this payment. */
+    provider: text().notNull(),
+    providerRef: text("provider_ref"),
+    receipt: text(),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    paidAt: timestamp("paid_at", { withTimezone: true }),
+  },
+  (t) => [
+    index("payments_order").on(t.orderId, t.createdAt),
+    index("payments_phone").on(t.phone, t.createdAt),
+    check("payments_amount_positive", sql`${t.amountKes} > 0`),
+    check("payments_state_known", sql`${t.state} in ('waiting', 'paid', 'failed')`),
+  ],
 ).enableRLS();

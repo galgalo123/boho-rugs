@@ -29,7 +29,19 @@ async function connectLocal(dir: string): Promise<Db> {
 }
 
 // Kept on globalThis so the preview's live reload does not open the database twice.
-const store = globalThis as typeof globalThis & { bohoDb?: Promise<Db> };
+const store = globalThis as typeof globalThis & { bohoDb?: Promise<Db>; bohoTables?: Promise<Db> };
+let upToDate: Promise<Db> | undefined;
+
+/**
+ * A preview can stay open while the website changes. When a change reloads this file, tables that are new since the
+ * database was opened are added, so nobody has to restart it. One reload waits for another, never both at once.
+ */
+async function addNewTables(earlier: Promise<Db>): Promise<Db> {
+  const { migrate } = await import("drizzle-orm/pglite/migrator");
+  const db = await earlier;
+  await migrate(db as unknown as Parameters<typeof migrate>[0], MIGRATIONS);
+  return db;
+}
 
 export function getDb(): Promise<Db> {
   const url = process.env.DATABASE_URL;
@@ -37,5 +49,12 @@ export function getDb(): Promise<Db> {
     store.bohoDb = undefined; // Let the next request try again.
     throw error;
   });
-  return store.bohoDb;
+  if (url || process.env.NODE_ENV !== "development") return store.bohoDb;
+
+  const opened = store.bohoDb;
+  upToDate ??= store.bohoTables = addNewTables((store.bohoTables ?? opened).catch(() => opened)).catch((error) => {
+    upToDate = undefined;
+    throw error;
+  });
+  return upToDate;
 }

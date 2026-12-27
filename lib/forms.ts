@@ -1,7 +1,7 @@
 import type { RugInput, Status } from "./rugs";
 import type { Settings } from "./settings";
 import { CM_PER_FT, parseLength, type Shape, type Unit } from "./size";
-import { isWhatsappNumber } from "./whatsapp";
+import { internationalNumber, isWhatsappNumber, mpesaNumber } from "./whatsapp";
 
 // Shared by the admin forms (in the browser) and the actions that save them (on the server).
 
@@ -53,6 +53,59 @@ export function readRugForm(form: FormData): { ok: true; input: RugInput } | { o
     ok: true,
     input: { name, description: text(form, "description"), priceKes, lengthCm: length.cm, widthCm: width.cm, shape, status, featured: form.get("featured") === "on" },
   };
+}
+
+const MAX_WORDS = 120;
+const NEED_MPESA = "Enter a Safaricom number, like 0712 345 678.";
+
+function readWords(form: FormData, key: string, missing: string): { value: string; error?: string } {
+  const value = text(form, key);
+  return { value, error: !value ? missing : value.length > MAX_WORDS ? `Keep this under ${MAX_WORDS} letters.` : undefined };
+}
+
+/** Leaves out the boxes with nothing to fix. */
+const onlyErrors = <Field extends string>(all: Record<Field, string | undefined>) => Object.fromEntries(Object.entries(all).filter(([, error]) => error)) as Errors<Field>;
+
+export type CheckoutField = "customerName" | "phone" | "area";
+export type OrderField = CheckoutField | "title" | "price" | "delivery";
+type CustomerInput = { customerName: string; customerPhone: string; area: string };
+type Read<Input, Field extends string> = { ok: true; input: Input } | { ok: false; errors: Errors<Field> };
+
+export function readCheckoutForm(form: FormData): Read<CustomerInput, CheckoutField> {
+  const name = readWords(form, "customerName", "Enter your name.");
+  const area = readWords(form, "area", "Tell us where to deliver.");
+  const customerPhone = mpesaNumber(text(form, "phone"));
+  const errors = onlyErrors({ customerName: name.error, phone: customerPhone ? undefined : NEED_MPESA, area: area.error });
+  if (!customerPhone || Object.keys(errors).length) return { ok: false, errors };
+  return { ok: true, input: { customerName: name.value, customerPhone, area: area.value } };
+}
+
+export function readPayPhone(form: FormData): { ok: true; phone: string } | { ok: false; errors: Errors<"phone"> } {
+  const phone = mpesaNumber(text(form, "phone"));
+  return phone ? { ok: true, phone } : { ok: false, errors: { phone: NEED_MPESA } };
+}
+
+/** Whole shillings or 0. Null when left empty, undefined when it cannot be read. */
+export const readFee = (input: string) => (/^0+$/.test(input.trim()) ? 0 : readPrice(input.trim()));
+export const FEE_PROBLEM = "Enter whole shillings, like 500, or 0 for free delivery.";
+
+export function readOrderForm(form: FormData): Read<CustomerInput & { title: string; priceKes: number; deliveryKes: number | null }, OrderField> {
+  const title = readWords(form, "title", "Say what the rug is.");
+  const name = readWords(form, "customerName", "Enter the customer’s name.");
+  const area = readWords(form, "area", "Enter where it’s going.");
+  const phone = text(form, "phone");
+  const priceKes = readPrice(text(form, "price"));
+  const deliveryKes = readFee(text(form, "delivery"));
+  const errors = onlyErrors({
+    title: title.error,
+    customerName: name.error,
+    phone: isWhatsappNumber(phone) ? undefined : "Enter their full WhatsApp number, like 0712 345 678.",
+    area: area.error,
+    price: priceKes ? undefined : "Enter the agreed price in whole shillings, like 12,000.",
+    delivery: deliveryKes === undefined ? FEE_PROBLEM : undefined,
+  });
+  if (!priceKes || deliveryKes === undefined || Object.keys(errors).length) return { ok: false, errors };
+  return { ok: true, input: { title: title.value, customerName: name.value, customerPhone: internationalNumber(phone), area: area.value, priceKes, deliveryKes } };
 }
 
 /** Two decimals at most, the same as the form accepts. */

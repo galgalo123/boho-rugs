@@ -21,3 +21,12 @@ Steps, for whoever does the launch:
 4. Sign in, add the real rugs, and fill in Settings. The sample rugs stay on this computer.
 5. Set `ADDRESS_HEADER` to the header where the hosting puts the visitor's real address. On Netlify that is `x-nf-client-connection-ip`. The limit on wrong password guesses relies on it.
 6. From a phone, upload a photo and send yourself a WhatsApp message from a rug page.
+
+## Taking real payments (not done yet)
+
+Pretend payments switch themselves off online, so until a real provider is added, customers see **Order on WhatsApp** instead of **Buy now**. To add one:
+
+1. Write a provider in `lib/mpesa.ts` that asks the bank to send the M-Pesa prompt.
+2. Add a page for the bank to send its answer to. It must check that the answer really came from the bank, then call `settlePayment`.
+3. Keep the bank's keys in the hosting settings, never in this folder.
+4. Pay a small amount yourself, and check it arrives and the order changes, before any customer uses it.

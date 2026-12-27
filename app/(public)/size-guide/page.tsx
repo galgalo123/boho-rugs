@@ -6,7 +6,7 @@ import { parseLength, type Shape } from "@/lib/size";
 
 export const metadata: Metadata = { title: "Size guide", description: "Enter your room and a rug size to see it drawn to scale, and how much floor it covers." };
 
-const USUAL = { lengthCm: 152.4, widthCm: 243.84, shape: "rectangle" as Shape };
+const USUAL = { lengthCm: 121.92, widthCm: 182.88, shape: "rectangle" as Shape };
 
 // Waits for the current details, as the layout above explains.
 export const instant = false;

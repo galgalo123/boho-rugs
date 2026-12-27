@@ -39,7 +39,7 @@ test("the WhatsApp button names the rug, its size and its page, and uses the num
   await page.getByRole("button", { name: "Save settings" }).click();
   await expect(page.getByRole("status")).toContainText("Saved");
   await page.goto("/rugs/melted-checker");
-  const { number, text } = await message(page, "Order on WhatsApp");
+  const { number, text } = await message(page, "Ask on WhatsApp");
   expect(number).toBe("/254712345678");
   expect(text).toContain("Melted Checker");
   expect(text).toContain("5 × 8 ft");
@@ -52,7 +52,7 @@ test("a reserved rug says so and cannot be ordered", async ({ page }) => {
   await expect(card(page, "Puddle")).toContainText("Reserved");
   await page.goto("/rugs/puddle");
   await expect(page.getByText("Someone has reserved this rug")).toBeVisible();
-  await expect(page.getByRole("link", { name: "Order on WhatsApp" })).toHaveCount(0);
+  await expect(page.getByRole("link", { name: "Buy now" })).toHaveCount(0);
   await expect(page.getByRole("link", { name: "Request something like this" })).toBeVisible();
 });
 
@@ -106,22 +106,22 @@ test("photos can be swiped and opened full screen", async ({ page }) => {
 
 test("a custom order opens WhatsApp with the questions we need answered", async ({ page }) => {
   await page.goto("/custom-order");
-  const { text } = await message(page, "Start on WhatsApp");
+  const { text } = await message(page, "Send your picture on WhatsApp");
   for (const part of ["Size", "Colours", "Budget", "Needed by", "photos"]) expect(text).toContain(part);
   await noSidewaysScroll(page);
 });
 
 test("information pages show the owner's text, and nothing unfinished", async ({ page }) => {
   await page.goto("/faq");
-  await expect(page.getByText("still being written")).toBeVisible();
+  await expect(page.getByRole("main")).toContainText("around a week");
+  await expect(page.getByRole("main")).toContainText("anywhere in Kenya");
 
   await signIn(page);
   await page.goto("/admin/settings");
+  const [care, faq] = [await page.getByLabel("Rug care").inputValue(), await page.getByLabel("Questions and answers").inputValue()];
   await page.getByLabel("Rug care").fill("# Every week\n\nVacuum it.\n\n- Blot spills\n- <b>Never</b> bleach");
-  await page.getByLabel("Questions and answers").fill("");
-  await page.getByRole("button", { name: "Use our draft for Questions and answers" }).click();
-  await expect(page.getByLabel("Questions and answers")).toHaveValue(/How long does it take/);
-  await expect(page.getByText("Questions and answers isn’t on the site yet")).toBeVisible();
+  await page.getByLabel("Questions and answers").fill("# Can I visit?\nYes, message first.\n\n# Where are you?\n[Your area]");
+  await expect(page.getByText("Questions with [brackets] in the answer aren’t on the site yet")).toBeVisible();
   await page.getByRole("button", { name: "Save settings" }).click();
   await expect(page.getByRole("status")).toContainText("Saved");
 
@@ -129,9 +129,82 @@ test("information pages show the owner's text, and nothing unfinished", async ({
   await expect(page.getByRole("heading", { name: "Every week" })).toBeVisible();
   await expect(page.getByRole("main").getByRole("listitem").nth(1)).toHaveText("<b>Never</b> bleach");
   await page.goto("/faq");
-  await expect(page.getByText("still being written")).toBeVisible();
+  await expect(page.getByText("Yes, message first.")).toBeVisible();
+  expect((await message(page, "Where are you?")).text).toContain("Where are you?");
   await expect(page.getByRole("main")).not.toContainText("[");
+
+  await page.goto("/admin/settings");
+  await page.getByLabel("Rug care").fill(care);
+  await page.getByLabel("Questions and answers").fill(faq);
+  await page.getByRole("button", { name: "Save settings" }).click();
+  await expect(page.getByRole("status")).toContainText("Saved");
 });
+
+test("the care page shows what to do about every mark, and spill steps can be ticked", async ({ page }) => {
+  await page.goto("/care");
+  for (const words of ["scrape it off gently with a spoon", "sprinkle on baking soda", "add a teaspoon of white vinegar", "use a cleaner made for pet stains"]) await expect(page.getByText(words, { exact: false })).toBeVisible();
+  await expect(page.getByRole("main").locator("canvas")).toHaveCount(0);
+  const steps = page.getByRole("region", { name: "When something spills" }).getByRole("checkbox");
+  await steps.first().check({ force: true });
+  await expect(page.getByText("1 of 5 done")).toBeVisible();
+});
+
+test("the shop can show one shape at a time", async ({ page }) => {
+  await page.goto("/shop");
+  await page.getByRole("button", { name: "Runner" }).click();
+  await expect(page.getByRole("main").getByRole("article")).toHaveCount(1);
+  await expect(card(page, "Slow River")).toBeVisible();
+  await page.getByRole("button", { name: "All" }).click();
+  await expect(card(page, "Melted Checker")).toBeVisible();
+});
+
+test("the policies set out the deposit example", async ({ page }) => {
+  await page.goto("/policies");
+  const part = page.getByRole("region", { name: "Paying the balance" });
+  for (const amount of ["KES 12,000", "KES 500", "KES 6,500"]) await expect(part.getByRole("definition").filter({ hasText: amount })).toHaveCount(1);
+  await expect(part.getByRole("slider")).toHaveCount(0);
+});
+
+test("opening a question closes the last one", async ({ page }) => {
+  await page.goto("/faq");
+  await expect(page.getByText("Send it on WhatsApp with the size")).toBeVisible();
+  await page.getByRole("heading", { name: "Do you deliver?" }).click();
+  await expect(page.getByText("An independent courier")).toBeVisible();
+  await expect(page.getByText("Send it on WhatsApp with the size")).toBeHidden();
+});
+
+for (const path of ["/care", "/policies", "/faq", "/shop", "/gallery", "/custom-order", "/about"]) {
+  test(`the thread unrolls to the end of ${path}, clear of the words`, async ({ page }) => {
+    for (const width of [320, 375, 430, 768, 1024, 1280, 1920]) {
+      await page.setViewportSize({ width, height: 812 });
+      await page.goto(path);
+      await noSidewaysScroll(page);
+      await page.evaluate(() => scrollTo({ top: document.body.scrollHeight, behavior: "instant" }));
+      const trail = page.locator("[data-trail]");
+      await expect.poll(() => trail.evaluate((el: SVGPathElement) => parseFloat(el.style.strokeDasharray) / el.getTotalLength())).toBeGreaterThan(0.99);
+      const covered = await trail.evaluate((el: SVGPathElement) => {
+        const box = el.ownerSVGElement!.getBoundingClientRect();
+        const walk = document.createTreeWalker(document.querySelector("main")!, NodeFilter.SHOW_TEXT);
+        const words: { r: DOMRect; text: string }[] = [];
+        while (walk.nextNode()) {
+          const range = document.createRange();
+          // Closed answers are not on the page to be covered.
+          if (!walk.currentNode.parentElement!.checkVisibility()) continue;
+          range.selectNodeContents(walk.currentNode);
+          for (const r of range.getClientRects()) if (r.width > 2) words.push({ r, text: walk.currentNode.textContent! });
+        }
+        const hit = new Set<string>();
+        for (let l = 0; l < el.getTotalLength(); l += 5) {
+          const p = el.getPointAtLength(l);
+          const [x, y] = [p.x + box.left, p.y + box.top];
+          for (const { r, text } of words) if (x > r.left && x < r.right && y > r.top + 4 && y < r.bottom - 4) hit.add(text);
+        }
+        return [...hit];
+      });
+      expect(covered, `${path} at ${width}`).toEqual([]);
+    }
+  });
+}
 
 test("every page has its own title and a sharing picture, and search engines are kept out of the admin", async ({ page, request }) => {
   const titles = new Set<string>();
@@ -148,7 +221,7 @@ test("every page has its own title and a sharing picture, and search engines are
   expect(sitemap).toContain("/rugs/melted-checker</loc>");
   expect(sitemap).not.toContain("secret-rug");
   expect(sitemap).not.toContain("admin");
-  expect(await (await request.get("/robots.txt")).text()).toContain("Disallow: /admin");
+  expect(await (await request.get("/robots.txt")).text()).toMatch(/Disallow: \/admin[^]*Disallow: \/order\//);
 });
 
 test("every page links to our Instagram and TikTok", async ({ page }) => {
@@ -219,5 +292,5 @@ test("the thread on the home page is unbroken from the logo to the end on a phon
 
 test("our agreed policies show until the owner writes their own", async ({ page }) => {
   await page.goto("/policies");
-  for (const words of ["50% of the rug’s price", "14 days", "you get all your money back"]) await expect(page.getByRole("main")).toContainText(words);
+  for (const words of ["50% of the rug’s price", "You pay the balance when your rug arrives", "14 days", "you get all your money back"]) await expect(page.getByRole("main")).toContainText(words);
 });

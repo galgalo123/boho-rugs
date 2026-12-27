@@ -4,6 +4,7 @@ import Link from "next/link";
 import { STATUSES } from "@/db/schema";
 import { requireOwner } from "@/lib/auth";
 import { STATUS_LABELS } from "@/lib/forms";
+import { heldRugs } from "@/lib/orders";
 import { listAll } from "@/lib/rugs";
 import { formatKes, formatSize } from "@/lib/size";
 import { storage } from "@/lib/storage";
@@ -22,7 +23,7 @@ export default async function RugsPage({ searchParams }: PageProps<"/admin">) {
   await requireOwner();
   const query = await searchParams;
   const status = STATUSES.find((s) => s === query.show) ?? "for_sale";
-  const all = await listAll();
+  const [all, held] = await Promise.all([listAll(), heldRugs()]);
   const rugs = all.filter((rug) => rug.status === status);
   const sold = all.find((rug) => rug.id === query.sold && rug.status === "past_work");
 
@@ -85,6 +86,7 @@ export default async function RugsPage({ searchParams }: PageProps<"/admin">) {
               </h2>
               <p className="mt-1 text-soft">{formatSize(rug.lengthCm, rug.widthCm, rug.shape, "ft")}</p>
               <p className="font-bold">{formatKes(rug.priceKes)}</p>
+              {held.has(rug.id) && <p className="mt-1 border-l-4 border-yarn pl-2 font-semibold">Someone is paying for it now</p>}
             </div>
             {(rug.status === "for_sale" || rug.status === "reserved") && (
               <form action={sellRug.bind(null, rug.id)} className="relative self-center">

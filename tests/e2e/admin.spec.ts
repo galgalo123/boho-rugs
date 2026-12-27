@@ -160,7 +160,7 @@ test("settings are checked and saved", async ({ page }) => {
 test("strangers are sent to the sign-in page from every admin page", async ({ page, browser }) => {
   const href = await rug(page, "Deep End").getByRole("link", { name: "Deep End" }).getAttribute("href");
   const stranger = await browser.newPage();
-  for (const path of ["/admin", "/admin/rugs/new", "/admin/settings", href!]) {
+  for (const path of ["/admin", "/admin/rugs/new", "/admin/orders", "/admin/orders/new", "/admin/orders/00000000-0000-4000-8000-000000000000", "/admin/settings", href!]) {
     await stranger.goto(`http://localhost:3002${path}`);
     await expect(stranger).toHaveURL(/\/admin\/login$/);
   }

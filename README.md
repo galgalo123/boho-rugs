@@ -17,6 +17,8 @@ The rugs, names and prices in these pictures are samples.
 - A shop with several photos of each rug, its price in shillings, and its size in feet or centimetres
 - A gallery of rugs that already have a home
 - A size guide that draws a rug to scale in a bedroom, living room or dining room
+- "Buy now" on each rug, which holds it while the customer pays by M-Pesa (test payments only for now)
+- A private order page for paying and following an order
 - WhatsApp buttons that start a message with the rug's name, size and link already written
 - A custom order page
 
@@ -25,13 +27,15 @@ The rugs, names and prices in these pictures are samples.
 - A private admin that works on a phone
 - Add rugs, upload photos and pick the cover. Photos are shrunk on the phone first, and location details are removed
 - Mark a rug as sold (with undo), reserved or hidden
+- See each order as paid, packed, sent or delivered
+- Make a payment link for a custom rug: the deposit first, then the balance on delivery day
 - Change the WhatsApp number and page texts
 
 ![The shop, a rug page and the size guide on a phone](docs/phone.jpg)
 
 ## Status
 
-The shop, gallery, size guide and admin work. The site is not online yet. Next come custom orders with tracking, then paying a deposit and the balance.
+The shop, gallery, size guide, checkout, orders and admin work. Payments are pretend: they only run on your own computer, and no money moves. The site is not online yet. Next comes a real M-Pesa provider.
 
 ## Run it
 
@@ -63,7 +67,7 @@ Open http://localhost:3000. The admin is at `/admin`. No database or account is 
 | `app/(public)` | Pages customers see |
 | `app/admin` | The owner's private pages |
 | `components` | Parts shared between pages |
-| `lib` | The rules: rugs, sizes, photos, sign-in |
+| `lib` | The rules: rugs, sizes, photos, orders, payments, sign-in |
 | `db` | Tables and sample rugs |
 | `tests` | Quick checks, and browser checks in `tests/e2e` |
 | `brand` | The logo |

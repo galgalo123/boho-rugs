@@ -32,7 +32,7 @@ export function Field(props: {
 
 export function SaveBar({ label, busy, saved, problem }: { label: string; busy: boolean; saved: boolean; problem?: string }) {
   return (
-    <div className="flex flex-wrap items-center gap-x-5 gap-y-3">
+    <div className="save-bar sticky bottom-0 z-10 -mx-5 flex flex-wrap items-center gap-x-5 gap-y-3 border-t-2 border-ink bg-paper px-5 py-3">
       <button type="submit" disabled={busy} className="btn cursor-pointer bg-blue text-paper hover:bg-blue-deep disabled:opacity-60 max-sm:w-full">
         {busy ? "Saving…" : label}
       </button>
