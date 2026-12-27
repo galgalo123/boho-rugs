@@ -1,11 +1,9 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { PictureHero } from "@/components/PictureHero";
-import { RugSketch } from "@/components/RugSketch";
 import { YarnTrail } from "@/components/YarnTrail";
 import { siteSettings } from "@/lib/public";
-import { orderMessage } from "@/lib/sketch";
-import { whatsappLink } from "@/lib/whatsapp";
+import { ORDER_MESSAGE, whatsappLink } from "@/lib/whatsapp";
 
 export const metadata: Metadata = { title: "Custom order", description: "Send a picture and we’ll tuft it into a rug. You get a price and a finish date before anything starts." };
 
@@ -26,19 +24,12 @@ export default async function CustomOrder() {
     <YarnTrail>
       <div className="wrap relative">
         <PictureHero title="Custom order" picture="bubble">
-          <p className="max-w-[46ch] text-balance text-lg">Tell us what you want on WhatsApp. The message is started for you, so you only fill in the blanks and add your photos.</p>
-          <a href={whatsappLink(whatsappNumber, orderMessage())} target="_blank" rel="noreferrer" className="btn mt-7 bg-blue text-lg text-paper hover:bg-blue-deep max-sm:w-full">
-            Start on WhatsApp
+          <p className="max-w-[46ch] text-balance text-lg">Send us the picture you have in mind on WhatsApp. The message is started for you, so you only fill in the blanks and add your photos.</p>
+          <a href={whatsappLink(whatsappNumber, ORDER_MESSAGE)} target="_blank" rel="noreferrer" className="btn mt-7 bg-blue text-lg text-paper hover:bg-blue-deep max-sm:w-full">
+            Send your picture on WhatsApp
           </a>
           <p className="mt-4 max-w-[46ch] text-balance text-soft">Asking for a price is free. Work starts only after you’ve agreed the price and paid a deposit.</p>
         </PictureHero>
-
-        <section aria-labelledby="sketch" data-thread="edge-right" className="mt-20 md:mt-28">
-          <h2 id="sketch" className="text-center text-5xl md:text-7xl">
-            Sketch your rug
-          </h2>
-          <RugSketch whatsappNumber={whatsappNumber} />
-        </section>
       </div>
 
       <section aria-labelledby="send" className="mt-20 bg-ink py-20 text-paper md:mt-28 md:py-28">

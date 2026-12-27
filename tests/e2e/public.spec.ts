@@ -106,7 +106,7 @@ test("photos can be swiped and opened full screen", async ({ page }) => {
 
 test("a custom order opens WhatsApp with the questions we need answered", async ({ page }) => {
   await page.goto("/custom-order");
-  const { text } = await message(page, "Start on WhatsApp");
+  const { text } = await message(page, "Send your picture on WhatsApp");
   for (const part of ["Size", "Colours", "Budget", "Needed by", "photos"]) expect(text).toContain(part);
   await noSidewaysScroll(page);
 });
@@ -156,18 +156,6 @@ test("the shop can show one shape at a time", async ({ page }) => {
   await expect(card(page, "Slow River")).toBeVisible();
   await page.getByRole("button", { name: "All" }).click();
   await expect(card(page, "Melted Checker")).toBeVisible();
-});
-
-test("a sketched rug fills in the WhatsApp message", async ({ page }) => {
-  await page.goto("/custom-order");
-  await page.getByRole("button", { name: "Round" }).click();
-  await page.getByRole("button", { name: "4 ft round" }).click();
-  await page.getByRole("button", { name: "Black" }).click();
-  await page.getByRole("button", { name: "Green" }).click();
-  const { text } = await message(page, "Send this sketch");
-  expect(text).toContain("Size (ft or cm): 4 ft round");
-  expect(text).toContain("Shape: Round");
-  expect(text).toContain("Colours: Blue, White, Red, Green");
 });
 
 test("the policies set out the deposit example", async ({ page }) => {

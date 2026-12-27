@@ -9,6 +9,18 @@ function internationalNumber(number: string): string {
   return digits;
 }
 
+/** The start of a custom order. The customer fills in the blanks and adds their pictures. */
+export const ORDER_MESSAGE = `Hi Boho Rugs, I’d like a custom rug.
+
+Size (ft or cm):
+Shape:
+Colours:
+Budget (optional):
+Needed by (optional):
+Delivery area:
+
+My inspiration photos are in the next message.`;
+
 /** With no number, WhatsApp opens and lets the person choose who to send the message to. */
 export function whatsappLink(number: string, message: string): string {
   return `https://wa.me/${internationalNumber(number)}?text=${encodeURIComponent(message)}`;
