@@ -12,7 +12,7 @@ export const metadata: Metadata = { title: "Policies", description: "Deposits, r
 // Waits for the current details, as the layout above explains.
 export const instant = false;
 
-/** The wait for a balance, as knots along a thread spaced by the day. */
+/** The wait for a reply, as knots along a thread spaced by the day. */
 function Reminders({ days }: { days: number[] }) {
   const last = days[days.length - 1];
   return (
@@ -51,7 +51,7 @@ function DepositExample({ percent, price, delivery }: { percent: number; price: 
           </div>
         ))}
         <div className="flex items-baseline justify-between gap-6 pt-4 font-display text-2xl font-extrabold leading-tight tracking-tight md:text-3xl">
-          <dt>Balance, after delivery</dt>
+          <dt>Balance, when it arrives</dt>
           <dd className="whitespace-nowrap tabular-nums">{kes(price - deposit + delivery)}</dd>
         </div>
       </dl>

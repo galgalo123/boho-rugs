@@ -292,5 +292,5 @@ test("the thread on the home page is unbroken from the logo to the end on a phon
 
 test("our agreed policies show until the owner writes their own", async ({ page }) => {
   await page.goto("/policies");
-  for (const words of ["50% of the rug’s price", "You pay the balance after your rug is delivered", "14 days", "you get all your money back"]) await expect(page.getByRole("main")).toContainText(words);
+  for (const words of ["50% of the rug’s price", "You pay the balance when your rug arrives", "14 days", "you get all your money back"]) await expect(page.getByRole("main")).toContainText(words);
 });

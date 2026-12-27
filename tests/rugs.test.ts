@@ -184,9 +184,9 @@ describe("settings", () => {
     expect((await getSettings()).care).toBe(`${before} Mine.`);
   });
 
-  test("the owner’s own Questions say the balance is due after delivery", async () => {
+  test("the owner’s own Questions say the balance is due on arrival", async () => {
     await saveSettings({ ...(await getSettings()), faq: "# Mine?\nYes. You see the finished rug, then pay the balance before we send it." });
-    expect((await getSettings()).faq).toBe("# Mine?\nYes. We show you the finished rug before we send it, and you pay the balance after it’s delivered.");
+    expect((await getSettings()).faq).toBe("# Mine?\nYes. We show you the finished rug before we send it, and you pay the balance when it arrives.");
   });
 
   test("keep the last saved version", async () => {

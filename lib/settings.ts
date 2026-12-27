@@ -20,7 +20,7 @@ const isOldDraft = (text: string) => OLD_DRAFTS.includes(createHash("sha256").up
 
 // A line of ours the owner kept in their own Questions, from when the balance was due before delivery.
 const OLD_BALANCE = "You see the finished rug, then pay the balance before we send it.";
-const NEW_BALANCE = "We show you the finished rug before we send it, and you pay the balance after it’s delivered.";
+const NEW_BALANCE = "We show you the finished rug before we send it, and you pay the balance when it arrives.";
 
 /** Our own text stands in for a page the owner hasn’t written or changed, unless it still has gaps only they can fill. */
 const orOurs = (page: PageText, text: string) => ((text.trim() && !isOldDraft(text)) || isUnfinished(DRAFTS[page]) ? text : DRAFTS[page]);

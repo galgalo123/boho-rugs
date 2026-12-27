@@ -103,7 +103,7 @@ Glue is spread across the back to lock every tuft in place, then left to dry ful
 A freshly tufted rug is shaggy and uneven. We shave the top level, then carve along the lines between colours. Carving makes the edges crisp, brings out the finer details and gives the design its raised look.
 
 # 7. Final check and delivery
-Stray strands are trimmed, loose fluff is vacuumed out and the whole rug is checked. For a custom rug, you see photos or video of it finished, then it’s on its way to you, ready to roll out. You pay the balance after it’s delivered.`,
+Stray strands are trimmed, loose fluff is vacuumed out and the whole rug is checked. For a custom rug, you see photos or video of it finished, then it’s on its way to you, ready to roll out. You pay the balance when it arrives.`,
   care: `Your rug is acrylic yarn, tufted by hand through monk’s cloth, glued at the back and finished with a non-slip backing fabric. Acrylic is easy to look after. The glue and the cloth are the parts to protect, so keep the back dry and keep heat away.
 
 # Every week
@@ -154,7 +154,7 @@ Every design is different, so we price each one ourselves. Send your idea and we
 Usually around a week. It depends on the design, and on the other rugs on the frame with yours. They share one cloth, 1.5 × 2 m, and none of them can be cut out until all of them are finished. We give you a finish date with your price.
 
 # Do I pay everything at once?
-For a custom rug you pay a 50% deposit before we start. We show you the finished rug before we send it, and you pay the balance after it’s delivered.
+For a custom rug you pay a 50% deposit before we start. We show you the finished rug before we send it, and you pay the balance when it arrives.
 
 # Do you deliver?
 Yes, anywhere in Kenya. An independent courier brings the rug to you, so the fee depends on where you are. We agree it with you before we send the rug. We don’t deliver outside Kenya yet, but we’re working on it.
@@ -171,11 +171,11 @@ Each rug is one of one, but we’re happy to make something like it.`,
 
 # Paying the balance
 - We show you photos or video of the finished rug before we send it.
-- You pay the balance after your rug is delivered. That’s the rest of the price plus the delivery fee.
+- You pay the balance when your rug arrives. That’s the rest of the price plus the delivery fee. Look the rug over first, then pay by M-Pesa before the courier leaves.
 - For example, on a KES 12,000 rug with KES 500 delivery, the deposit is KES 6,000 and the balance is KES 6,500.
 
 # If we don’t hear from you
-When your rug is ready we’ll remind you about the balance after 3 days and again after 7 days. If it still isn’t paid after 14 days, we may cancel the order, keep the deposit and sell the rug.
+When your rug is ready we’ll message you to arrange delivery. If you don’t reply, we’ll remind you after 3 days and again after 7 days. If we still haven’t heard from you after 14 days, we may cancel the order, keep the deposit and sell the rug.
 
 # If you cancel
 - Before work has started, you get your deposit back.
