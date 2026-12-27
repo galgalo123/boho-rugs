@@ -28,11 +28,19 @@ const orOurs = (page: PageText, text: string) => ((text.trim() && !isOldDraft(te
 /** An unchanged draft is stored as nothing, so the page keeps up when we improve the draft. */
 const ownWords = (page: PageText, text: string) => (tidy(text) === tidy(DRAFTS[page]) ? "" : text);
 
+/** The texts as visitors should see them. */
+export const readable = (saved: Settings): Settings => ({
+  ...saved,
+  about: orOurs("about", saved.about),
+  care: orOurs("care", saved.care),
+  faq: orOurs("faq", saved.faq).replace(OLD_BALANCE, NEW_BALANCE),
+  policies: orOurs("policies", saved.policies),
+});
+
 export async function getSettings(): Promise<Settings> {
   const db = await getDb();
   const [row] = await db.select().from(settings);
-  const saved = row ? pick(row) : { whatsappNumber: BUSINESS_WHATSAPP, about: "", care: "", faq: "", policies: "" };
-  return { ...saved, about: orOurs("about", saved.about), care: orOurs("care", saved.care), faq: orOurs("faq", saved.faq).replace(OLD_BALANCE, NEW_BALANCE), policies: orOurs("policies", saved.policies) };
+  return readable(row ? pick(row) : { whatsappNumber: BUSINESS_WHATSAPP, about: "", care: "", faq: "", policies: "" });
 }
 
 export async function saveSettings(s: Settings): Promise<void> {

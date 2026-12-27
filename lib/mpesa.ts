@@ -1,4 +1,5 @@
 import { randomUUID } from "node:crypto";
+import { isLookOnly } from "./look-only";
 
 // The one place that knows who carries the money. To take real payments, add another provider here that asks the
 // bank to send the prompt, and a route that checks the bank's answer and passes it to `settlePayment`.
@@ -20,4 +21,4 @@ const testProvider: MpesaProvider = { name: TEST_PROVIDER, prompt: async () => `
  * Test payments work only with the storage on the owner's own computer. Online there is no provider yet, so the site
  * offers WhatsApp instead, and nobody can get a rug with pretend money.
  */
-export const mpesa = (): MpesaProvider | null => (process.env.DATABASE_URL ? null : testProvider);
+export const mpesa = (): MpesaProvider | null => (process.env.DATABASE_URL || isLookOnly() ? null : testProvider);

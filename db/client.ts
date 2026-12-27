@@ -1,4 +1,5 @@
 import type { PgDatabase, PgQueryResultHKT } from "drizzle-orm/pg-core";
+import { isLookOnly } from "@/lib/look-only";
 import { lockFolder } from "./lock";
 import * as schema from "./schema";
 
@@ -44,6 +45,7 @@ async function addNewTables(earlier: Promise<Db>): Promise<Db> {
 }
 
 export function getDb(): Promise<Db> {
+  if (isLookOnly()) throw new Error("The look-only copy has no storage.");
   const url = process.env.DATABASE_URL;
   store.bohoDb ??= (url ? connectOnline(url) : connectLocal(process.env.LOCAL_DB_DIR ?? ".data/db")).catch((error) => {
     store.bohoDb = undefined; // Let the next request try again.

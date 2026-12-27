@@ -22,6 +22,12 @@ Steps, for whoever does the launch:
 5. Set `ADDRESS_HEADER` to the header where the hosting puts the visitor's real address. On Netlify that is `x-nf-client-connection-ip`. The limit on wrong password guesses relies on it.
 6. From a phone, upload a photo and send yourself a WhatsApp message from a rug page.
 
+## A look-only copy for friends
+
+Without a `DATABASE_URL`, a site on Vercel or Netlify shows a fixed copy of the rugs: no admin, no orders, no checkout, and it stays out of search engines. The rugs are in `look-only/rugs.json` and their photos in `public/look-only`, so a new rug needs a fresh copy.
+
+To see it on a computer, set `LOOK_ONLY=1`, then run `npm run build` and `npm start`.
+
 ## Taking real payments (not done yet)
 
 Pretend payments switch themselves off online, so until a real provider is added, customers see **Order on WhatsApp** instead of **Buy now**. To add one:

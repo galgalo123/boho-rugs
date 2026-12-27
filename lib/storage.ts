@@ -55,8 +55,8 @@ function current(): PhotoStorage {
   return supabaseStorage(SUPABASE_URL, SUPABASE_SERVICE_KEY);
 }
 
-/** Sample photos ship with the website itself. */
-const isSample = (key: string) => key.startsWith("samples/");
+/** Sample photos, and those in the look-only copy, ship with the website itself. */
+const isSample = (key: string) => key.startsWith("samples/") || key.startsWith("look-only/");
 
 export const storage: PhotoStorage = {
   put: async (key, data) => current().put(key, data),

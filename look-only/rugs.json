@@ -1,0 +1,284 @@
+{
+  "rugs": [
+    {
+      "id": "bart-simpson-rug",
+      "slug": "bart-simpson-rug",
+      "name": "Bart Simpson Rug",
+      "description": "",
+      "priceKes": null,
+      "lengthCm": 121.92,
+      "widthCm": 60.96,
+      "shape": "irregular",
+      "status": "past_work",
+      "featured": true,
+      "photos": [
+        {
+          "id": "bart-simpson-rug-1",
+          "key": "look-only/bart-simpson-rug-1.webp",
+          "width": 736,
+          "height": 981,
+          "position": 0
+        }
+      ]
+    },
+    {
+      "id": "real-madrid-rug",
+      "slug": "real-madrid-rug",
+      "name": "Real Madrid Rug",
+      "description": "",
+      "priceKes": null,
+      "lengthCm": 91.44,
+      "widthCm": 121.92,
+      "shape": "irregular",
+      "status": "past_work",
+      "featured": true,
+      "photos": [
+        {
+          "id": "real-madrid-rug-1",
+          "key": "look-only/real-madrid-rug-1.webp",
+          "width": 736,
+          "height": 1308,
+          "position": 0
+        }
+      ]
+    },
+    {
+      "id": "spongebob-rug",
+      "slug": "spongebob-rug",
+      "name": "SpongeBob Rug",
+      "description": "",
+      "priceKes": null,
+      "lengthCm": 91.44,
+      "widthCm": 121.92,
+      "shape": "rectangle",
+      "status": "past_work",
+      "featured": true,
+      "photos": [
+        {
+          "id": "spongebob-rug-1",
+          "key": "look-only/spongebob-rug-1.webp",
+          "width": 736,
+          "height": 981,
+          "position": 0
+        }
+      ]
+    },
+    {
+      "id": "pac-sun-rug",
+      "slug": "pac-sun-rug",
+      "name": "Pac Sun Rug",
+      "description": "",
+      "priceKes": null,
+      "lengthCm": 182.88,
+      "widthCm": 182.88,
+      "shape": "round",
+      "status": "for_sale",
+      "featured": true,
+      "photos": [
+        {
+          "id": "pac-sun-rug-1",
+          "key": "look-only/pac-sun-rug-1.webp",
+          "width": 1200,
+          "height": 1600,
+          "position": 0
+        }
+      ]
+    },
+    {
+      "id": "pink-nike-basketball-rug",
+      "slug": "pink-nike-basketball-rug",
+      "name": "Pink Nike Basketball Rug",
+      "description": "",
+      "priceKes": null,
+      "lengthCm": 167.64,
+      "widthCm": 167.64,
+      "shape": "round",
+      "status": "past_work",
+      "featured": true,
+      "photos": [
+        {
+          "id": "pink-nike-basketball-rug-1",
+          "key": "look-only/pink-nike-basketball-rug-1.webp",
+          "width": 736,
+          "height": 981,
+          "position": 0
+        }
+      ]
+    },
+    {
+      "id": "you-look-good-rug",
+      "slug": "you-look-good-rug",
+      "name": "You Look Good Rug",
+      "description": "",
+      "priceKes": null,
+      "lengthCm": 121.92,
+      "widthCm": 182.88,
+      "shape": "irregular",
+      "status": "past_work",
+      "featured": true,
+      "photos": [
+        {
+          "id": "you-look-good-rug-1",
+          "key": "look-only/you-look-good-rug-1.webp",
+          "width": 736,
+          "height": 981,
+          "position": 0
+        }
+      ]
+    },
+    {
+      "id": "fc-barcelona-rug",
+      "slug": "fc-barcelona-rug",
+      "name": "FC Barcelona Rug",
+      "description": "",
+      "priceKes": 10000,
+      "lengthCm": 121.92,
+      "widthCm": 152.4,
+      "shape": "irregular",
+      "status": "for_sale",
+      "featured": true,
+      "photos": [
+        {
+          "id": "fc-barcelona-rug-1",
+          "key": "look-only/fc-barcelona-rug-1.webp",
+          "width": 720,
+          "height": 900,
+          "position": 0
+        }
+      ]
+    },
+    {
+      "id": "abstract-blue-and-white-side-bed-rug",
+      "slug": "abstract-blue-and-white-side-bed-rug",
+      "name": "Abstract Blue and White Side Bed Rug",
+      "description": "",
+      "priceKes": 21000,
+      "lengthCm": 152.4,
+      "widthCm": 213.36,
+      "shape": "rectangle",
+      "status": "for_sale",
+      "featured": true,
+      "photos": [
+        {
+          "id": "abstract-blue-and-white-side-bed-rug-1",
+          "key": "look-only/abstract-blue-and-white-side-bed-rug-1.webp",
+          "width": 736,
+          "height": 981,
+          "position": 0
+        }
+      ]
+    },
+    {
+      "id": "ace-of-spades-rug",
+      "slug": "ace-of-spades-rug",
+      "name": "Ace of Spades Rug",
+      "description": "",
+      "priceKes": 9500,
+      "lengthCm": 91.44,
+      "widthCm": 121.92,
+      "shape": "rectangle",
+      "status": "for_sale",
+      "featured": true,
+      "photos": [
+        {
+          "id": "ace-of-spades-rug-1",
+          "key": "look-only/ace-of-spades-rug-1.webp",
+          "width": 642,
+          "height": 1142,
+          "position": 0
+        }
+      ]
+    },
+    {
+      "id": "do-epic-rug",
+      "slug": "do-epic-rug",
+      "name": "Do Epic Rug",
+      "description": "",
+      "priceKes": 15500,
+      "lengthCm": 121.92,
+      "widthCm": 182.88,
+      "shape": "rectangle",
+      "status": "reserved",
+      "featured": true,
+      "photos": [
+        {
+          "id": "do-epic-rug-1",
+          "key": "look-only/do-epic-rug-1.webp",
+          "width": 1200,
+          "height": 1600,
+          "position": 0
+        }
+      ]
+    },
+    {
+      "id": "chrome-hearts-rug",
+      "slug": "chrome-hearts-rug",
+      "name": "Chrome Hearts Rug",
+      "description": "",
+      "priceKes": 10000,
+      "lengthCm": 112.78,
+      "widthCm": 112.78,
+      "shape": "round",
+      "status": "for_sale",
+      "featured": true,
+      "photos": [
+        {
+          "id": "chrome-hearts-rug-1",
+          "key": "look-only/chrome-hearts-rug-1.webp",
+          "width": 736,
+          "height": 981,
+          "position": 0
+        }
+      ]
+    },
+    {
+      "id": "wasted-rug",
+      "slug": "wasted-rug",
+      "name": "Wasted Rug",
+      "description": "",
+      "priceKes": 8500,
+      "lengthCm": 121.92,
+      "widthCm": 243.84,
+      "shape": "rectangle",
+      "status": "for_sale",
+      "featured": true,
+      "photos": [
+        {
+          "id": "wasted-rug-1",
+          "key": "look-only/wasted-rug-1.webp",
+          "width": 736,
+          "height": 1104,
+          "position": 0
+        }
+      ]
+    },
+    {
+      "id": "tom-rug",
+      "slug": "tom-rug",
+      "name": "Tom Rug",
+      "description": "",
+      "priceKes": null,
+      "lengthCm": 152.4,
+      "widthCm": 213.36,
+      "shape": "rectangle",
+      "status": "past_work",
+      "featured": false,
+      "photos": [
+        {
+          "id": "tom-rug-1",
+          "key": "look-only/tom-rug-1.webp",
+          "width": 736,
+          "height": 982,
+          "position": 0
+        }
+      ]
+    }
+  ],
+  "settings": {
+    "whatsappNumber": "+254 110 671 507",
+    "about": "",
+    "care": "",
+    "faq": "# Can you make a rug from my picture?\r\nYes. Send it on WhatsApp with the size you want and we'll tell you if it works as a rug.\r\n\r\n# How much does a custom rug cost?\r\nEvery design is different, so we price each one ourselves. Send your idea and we'll reply with a price.\r\n\r\n# How long does it take?\r\nUsually takes about a week but it depends on the complexity of your design and also other pieces on the frame that need to be finished as well before cutting any piece out of the frame. We give you a finish date with your price.\r\n\r\n# Do I pay everything at once?\r\nFor a custom rug you pay a 50% deposit before we start. You see the finished rug, then pay the balance before we send it.\r\n\r\n# Do you deliver?\r\nWe deliver to countrywide in Kenya, we are yet to expand to deliveries outside Kenya but we are working on that!\r\n# Can you make a second one the same?\r\nEach rug is one of one, but we're happy to make something like it.",
+    "policies": ""
+  }
+}
