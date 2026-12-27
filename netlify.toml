@@ -4,3 +4,7 @@ publish = ".next"
 
 [build.environment]
 NODE_VERSION = "24"
+
+# Runs the pages on Netlify. Uploads from a computer don't get this added automatically.
+[[plugins]]
+package = "@netlify/plugin-nextjs"
