@@ -184,6 +184,11 @@ describe("settings", () => {
     expect((await getSettings()).care).toBe(`${before} Mine.`);
   });
 
+  test("the owner’s own Questions say the balance is due after delivery", async () => {
+    await saveSettings({ ...(await getSettings()), faq: "# Mine?\nYes. You see the finished rug, then pay the balance before we send it." });
+    expect((await getSettings()).faq).toBe("# Mine?\nYes. We show you the finished rug before we send it, and you pay the balance after it’s delivered.");
+  });
+
   test("keep the last saved version", async () => {
     const mine = { whatsappNumber: "0712 345 678", about: "Hi", care: "Vacuum", faq: "Q", policies: "P" };
     await saveSettings({ ...mine, about: "First" });

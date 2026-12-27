@@ -51,7 +51,7 @@ function DepositExample({ percent, price, delivery }: { percent: number; price: 
           </div>
         ))}
         <div className="flex items-baseline justify-between gap-6 pt-4 font-display text-2xl font-extrabold leading-tight tracking-tight md:text-3xl">
-          <dt>Balance, once you’ve seen it finished</dt>
+          <dt>Balance, after delivery</dt>
           <dd className="whitespace-nowrap tabular-nums">{kes(price - deposit + delivery)}</dd>
         </div>
       </dl>

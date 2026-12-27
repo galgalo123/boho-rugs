@@ -17,7 +17,7 @@ const steps = [
   ["Send your idea", "A photo, a sketch or a screenshot. Add the size and colours you’d like."],
   ["Get your price", "Every design is different, so we price each rug ourselves and give you a finish date."],
   ["We tuft it", "Work starts once you’ve paid a deposit. You’ll see progress as it grows."],
-  ["Roll it out", "See the finished rug first, pay the balance, and we’ll send it to you."],
+  ["Roll it out", "See the finished rug first, then we send it to you. You pay the balance after it’s delivered."],
 ] as const;
 
 // Waits for the current details, as the layout above explains.
